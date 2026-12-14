@@ -1,275 +1,207 @@
 <title>Around the Critical Point</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<!--LAB:head-->
 <style>
-:root{
-  --bg:#EDF0F3; --panel:#F8F9FB; --ink:#16202B; --muted:#566271; --line:#C9D1DA;
-  --accent:#34398F; --accent-ink:#FFFFFF; --warn:#B4462B; --soft:#DDE3EA;
-  --serif:"Spectral",Georgia,"Times New Roman",serif;
-  --sans:"Source Sans 3","Segoe UI",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#11151B; --panel:#181E26; --ink:#E5EAF0; --muted:#9AA6B4; --line:#2C3541;
-    --accent:#9CA2F5; --accent-ink:#11151B; --warn:#E58A6E; --soft:#232B36; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#11151B; --panel:#181E26; --ink:#E5EAF0; --muted:#9AA6B4; --line:#2C3541;
-  --accent:#9CA2F5; --accent-ink:#11151B; --warn:#E58A6E; --soft:#232B36; color-scheme:dark;
-}
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);margin:0}
-.wrap{max-width:1080px;margin:0 auto;padding-inline:20px;padding-block:28px 64px}
-header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
-h1{font:600 clamp(2rem,5vw,3.1rem)/1.1 var(--serif);margin:0 0 .4em;text-wrap:balance;letter-spacing:-.01em}
-h2{font:600 clamp(1.45rem,3vw,1.9rem)/1.2 var(--serif);margin:0 0 .5em;text-wrap:balance}
-h2 .n{color:var(--accent);font-style:italic;margin-right:.25em}
-h3{font:600 1.2rem/1.3 var(--serif);margin:28px 0 .5em;text-wrap:balance}
-p{margin:0 0 .9em;max-width:68ch}
-.lede{font-size:1.12rem;max-width:64ch}
-.lang{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:none}
-.lang button{border:0;background:transparent;color:var(--muted);font:500 .85rem var(--mono);padding:.4em .8em;cursor:pointer}
-.lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-section{margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}
-.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
-@media (max-width:760px){.grid2{grid-template-columns:1fr}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
-svg.fig{display:block;width:100%;height:auto}
-mjx-container{white-space:nowrap}
-.svgtext{fill:var(--ink);font-family:var(--sans)}
-.svgmuted{fill:var(--muted);font-family:var(--sans)}
-.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:14px 0 4px}
-.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.seg button{border:0;background:var(--panel);color:var(--ink);font:600 .92rem var(--sans);padding:.5em .95em;cursor:pointer}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.btn{border:1px solid var(--accent);background:transparent;color:var(--accent);font:600 .92rem var(--sans);padding:.5em .95em;border-radius:7px;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-label.rng{display:flex;align-items:center;gap:10px;font-size:.92rem;color:var(--muted);flex:1 1 240px;min-width:0}
-label.rng input{flex:1;min-width:0;accent-color:var(--accent)}
-.read{font-size:.95rem;line-height:1.7;color:var(--muted);margin-top:8px}
-.read b{color:var(--ink);font-weight:600}
-.state{font:600 1.02rem/1.45 var(--serif);margin:8px 0 0;min-height:1.6em}
-.cellrow{display:flex;gap:16px;align-items:stretch}
-.cellrow .cell{flex:0 0 38%}
-.cellrow .plot{flex:1;min-width:0}
-.caption{font-size:.88rem;color:var(--muted);margin-top:10px;max-width:none}
-.stripe{display:flex;height:120px;border-radius:8px;overflow:hidden;cursor:pointer;touch-action:none}
+/* page-specific pieces; everything else is the lab kit */
+.cellrow{display:grid;grid-template-columns:minmax(90px,30%) minmax(0,1fr);gap:12px;align-items:start}
+.stripe{display:flex;height:110px;border-radius:8px;overflow:hidden;cursor:pointer;touch-action:none;margin-top:4px}
 .stripe div{flex:1;position:relative}
 .stripe div.sel::after{content:"";position:absolute;inset:0;border-block:4px solid var(--ink)}
 .stripe div.sel.l::after{border-left:4px solid var(--ink)}
 .stripe div.sel.r::after{border-right:4px solid var(--ink)}
-.ends{display:flex;justify-content:space-between;font-size:.88rem;color:var(--muted);margin-top:6px}
-.compare{display:flex;height:170px;border-radius:8px;overflow:hidden;margin-top:18px}
+.ends{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted);margin-top:4px}
+.compare{display:flex;height:150px;border-radius:8px;overflow:hidden;margin-top:12px}
 .compare div{flex:1}
-.cmplab{display:flex;justify-content:space-between;font-size:.88rem;color:var(--muted);margin-top:6px}
-.verdict{display:inline-block;padding:.1em .55em;border-radius:5px;font:600 .82rem var(--sans);white-space:nowrap}
-.verdict.ok{background:var(--soft);color:var(--ink)}
-.verdict.no{background:var(--warn);color:var(--panel)}
-.map{margin-top:8px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.pair figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
-.pair figcaption{font-size:.88rem;color:var(--muted);text-align:center}
-.flock{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:20px}
-.flock button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 4px 6px;cursor:pointer;color:var(--ink);font:500 .76rem/1.3 var(--sans);min-width:0}
+.cmplab{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:4px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.pair figure{margin:0;border:1px solid var(--line-2);border-radius:8px;padding:6px;background:var(--surface-2);min-width:0}
+.pair figcaption{font-size:13px;color:var(--muted);text-align:center}
+.flock{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:6px}
+.flock button{background:var(--surface-2);border:1px solid var(--line-2);border-radius:8px;padding:4px 4px 6px;cursor:pointer;color:var(--ink);font:500 12px/1.3 var(--sans);min-width:0}
 .flock button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .flock span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .flock span.km{color:var(--muted)}
-.takeaway{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
-.takeaway ul{margin:0;padding-left:1.2em;max-width:70ch}
-.takeaway li{margin-bottom:.5em}
-.src p{max-width:72ch;font-size:.95rem}
-.src ol{margin:0 0 .9em;padding-left:1.3em;max-width:72ch;font-size:.93rem}
-.src li{margin-bottom:.55em}
-.src a{color:var(--accent)}
-.src .note{font-size:.85rem;color:var(--muted)}
-footer{margin-top:40px;font-size:.85rem;color:var(--muted)}
-@media (max-width:520px){
-  body{font-size:16px}
-  .stripe{height:90px}.compare{height:120px}
-  .cellrow{flex-direction:column}.cellrow .cell{flex:none;max-width:200px;align-self:center;width:60%}
-}
+.mt{margin-top:10px}
 </style>
-<script>
-window.MathJax={
-  tex:{inlineMath:[['\\(','\\)']],macros:{degC:'{\\,{}^{\\circ}\\mathrm{C}}',un:['{\\,\\mathrm{#1}}',1]}},
-  svg:{fontCache:'none'},
-  startup:{typeset:false}
-};
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
 
-<div class="wrap">
+<div class="wrap read">
 <header class="top">
-  <div><h1 data-t="title"></h1></div>
-  <div class="lang" role="group" aria-label="Language">
-    <button id="lang-en" type="button">EN</button>
-    <button id="lang-eu" type="button">EU</button>
-  </div>
+  <div class="brand"><h1 data-t="h1"></h1><p data-t="sub"></p></div>
+  <div class="modebox"><div class="seg" role="group" aria-label="Language"><button id="lang-eu" type="button">Euskara</button><button id="lang-en" type="button">English</button></div></div>
 </header>
-<p class="lede" data-t="lede"></p>
+<div class="prose"><p data-t="lede"></p></div>
 
-<section id="roads" style="border-top:0;margin-top:20px;padding-top:0">
-  <h2 data-t="roadsH"></h2>
-  <div class="grid2">
-    <div class="panel">
-      <svg class="fig" id="pt" viewBox="0 0 400 310" role="img" aria-label="P–T phase diagram"></svg>
-      <div class="controls">
-        <div class="seg" role="group">
-          <button id="road-a" type="button" data-t="roadA"></button>
-          <button id="road-b" type="button" data-t="roadB"></button>
-        </div>
-        <button id="play" class="btn" type="button" data-t="play"></button>
-      </div>
-      <label class="rng"><span data-t="progress"></span><input id="prog" type="range" min="0" max="1000" value="550"></label>
-    </div>
-    <div class="panel">
-      <div class="cellrow">
-        <div class="cell"><svg class="fig" id="cell" viewBox="0 0 120 190" role="img" aria-label="fluid cell"></svg></div>
-        <div class="plot"><svg class="fig" id="rho" viewBox="0 0 220 190" role="img" aria-label="density along the road"></svg></div>
-      </div>
-      <p class="state" id="state"></p>
-      <p class="caption" data-t="ptCap"></p>
-    </div>
+<!-- the two roads, schematic -->
+<div class="sechead"><h2 data-t="roadsH"></h2><p data-t="roadsS"></p></div>
+<div class="cols c2">
+  <div class="panel">
+    <div class="ph"><h2 data-t="ptH"></h2><span class="ref" data-t="ptRef"></span></div>
+    <svg class="fig" id="pt" viewBox="0 0 420 300" role="img" aria-label="P–T"></svg>
+    <div class="row mt"><div class="seg" role="group"><button id="road-a" type="button" data-t="roadA"></button><button id="road-b" type="button" data-t="roadB"></button></div></div>
+    <p class="cap" data-t="ptCap"></p>
   </div>
-</section>
+  <div class="panel">
+    <div class="ph"><h2 data-t="cellH"></h2></div>
+    <div class="cellrow"><svg class="fig" id="cell" viewBox="0 0 120 190" role="img" aria-label="cell"></svg><svg class="chart" id="cRho"></svg></div>
+    <dl class="readout mt" id="roadRead"></dl>
+  </div>
+</div>
+<div id="trRoads"></div>
 
-<section id="stripe-sec">
-  <h2><span class="n">1</span><span data-t="s1H"></span></h2>
-  <p data-t="s1P"></p>
+<!-- 1 stripe -->
+<div class="sechead"><h2><span class="n">1</span><span data-t="s1H"></span></h2><p data-t="s1S"></p></div>
+<div class="prose"><p data-t="s1P"></p></div>
+<div class="panel mt">
+  <div class="ph"><h2 data-t="stripeH"></h2></div>
   <div class="stripe" id="stripe" aria-label="colour stripe"></div>
   <div class="ends"><span data-t="endL"></span><span data-t="endR"></span></div>
-  <div class="controls">
-    <div class="seg" role="group">
-      <button id="cm-nb" type="button" data-t="neigh"></button>
-      <button id="cm-ends" type="button" data-t="bothEnds"></button>
-    </div>
-    <label class="rng"><span data-t="position"></span><input id="pos" type="range" min="0" max="78" value="30"></label>
-    <label class="rng"><span data-t="patches"></span><input id="npatch" type="range" min="4" max="200" value="80"><span id="nval"></span></label>
+  <div class="row mt">
+    <div class="seg" role="group"><button id="cm-nb" type="button" data-t="neigh"></button><button id="cm-ends" type="button" data-t="bothEnds"></button></div>
+    <div class="slider" style="flex:1 1 220px"><label for="pos"><span data-t="position"></span><b id="posv"></b></label><input id="pos" type="range" min="0" max="78" value="30"></div>
+    <div class="slider" style="flex:1 1 220px"><label for="npatch"><span data-t="patches"></span><b id="nval"></b></label><input id="npatch" type="range" min="4" max="200" value="80"></div>
   </div>
-  <div class="compare" id="compare"><div id="cmpL"></div><div id="cmpR"></div></div>
+  <div class="compare"><div id="cmpL"></div><div id="cmpR"></div></div>
   <div class="cmplab"><span id="cmpLl"></span><span id="cmpRl"></span></div>
-  <p class="read" id="stripeRead"></p>
-</section>
-
-<section id="pigeons">
-  <h2><span class="n">2</span><span data-t="s2H"></span></h2>
-  <p data-t="s2P"></p>
-  <div class="panel map"><svg class="fig" id="map" viewBox="0 0 760 250" role="img" aria-label="route map"></svg></div>
-  <div class="controls">
-    <div class="seg" role="group">
-      <button id="pg-nb" type="button" data-t="neigh"></button>
-      <button id="pg-ends" type="button" data-t="pgEnds"></button>
-    </div>
-    <label class="rng"><span data-t="along"></span><input id="pgpos" type="range" min="0" max="18" value="6"></label>
-  </div>
-  <div class="pair">
-    <figure><div id="pgL"></div><figcaption id="pgLl"></figcaption></figure>
-    <figure><div id="pgR"></div><figcaption id="pgRl"></figcaption></figure>
-  </div>
-  <p class="read" id="pgRead"></p>
-  <p data-t="s2Short" style="margin-top:14px"></p>
-  <div class="flock" id="flock"></div>
-</section>
-
-<section id="frog">
-  <h2><span class="n">3</span><span data-t="s3H"></span></h2>
-  <p data-t="s3P"></p>
-  <h3 data-t="s3aH"></h3>
-  <p data-t="s3aP"></p>
-  <div class="grid2">
-    <div class="panel">
-      <p data-t="s3aW" style="font-size:.95rem"></p>
-      <label class="rng"><span data-t="steps"></span><input id="nsteps" type="range" min="0" max="300" value="0"></label>
-      <p class="read" id="sgenRead"></p>
-    </div>
-    <div class="panel"><svg class="fig" id="sgen" viewBox="0 0 300 205" role="img" aria-label="entropy produced against number of steps"></svg></div>
-  </div>
-  <h3 data-t="s3bH" style="margin-top:36px"></h3>
-  <p data-t="s3bP"></p>
-  <div class="grid2">
-    <div class="panel">
-      <svg class="fig" id="wpt" viewBox="0 0 400 305" role="img" aria-label="P–T diagram of water"></svg>
-      <div class="controls">
-        <div class="seg" role="group">
-          <button id="wroad-a" type="button" data-t="wroadA"></button>
-          <button id="wroad-b" type="button" data-t="wroadB"></button>
-        </div>
-        <button id="wplay" class="btn" type="button" data-t="play"></button>
-      </div>
-      <label class="rng"><span data-t="progress"></span><input id="wprog" type="range" min="0" max="1000" value="450"></label>
-    </div>
-    <div class="panel">
-      <div class="cellrow">
-        <div class="cell"><svg class="fig" id="pot" viewBox="0 0 120 190" role="img" aria-label="the pot"></svg></div>
-        <div class="plot"><svg class="fig" id="wrho" viewBox="0 0 220 190" role="img" aria-label="density of the water"></svg></div>
-      </div>
-      <p class="read" id="wread"></p>
-      <p class="state" id="wstate"></p>
-    </div>
-  </div>
-  <p data-t="s3bMoral" style="margin-top:16px"></p>
-  <h3 data-t="srcH" style="margin-top:36px"></h3>
-  <div class="takeaway src" data-t="src"></div>
-</section>
-
-<section>
-  <h2 data-t="takeH"></h2>
-  <div class="takeaway"><ul>
-    <li data-t="t1"></li><li data-t="t2"></li><li data-t="t3"></li><li data-t="t4"></li><li data-t="t5"></li>
-  </ul></div>
-</section>
-<footer data-t="foot"></footer>
+  <dl class="readout mt" id="stripeRead"></dl>
 </div>
 
+<!-- 2 pigeons -->
+<div class="sechead"><h2><span class="n">2</span><span data-t="s2H"></span></h2><p data-t="s2S"></p></div>
+<div class="prose"><p data-t="s2P"></p></div>
+<div class="panel mt">
+  <div class="ph"><h2 data-t="mapH"></h2></div>
+  <svg class="fig" id="map" viewBox="0 0 760 250" role="img" aria-label="route map"></svg>
+</div>
+<div class="cols c2e mt">
+  <div class="panel">
+    <div class="ph"><h2 data-t="pairH"></h2></div>
+    <div class="row"><div class="seg" role="group"><button id="pg-nb" type="button" data-t="neigh"></button><button id="pg-ends" type="button" data-t="pgEnds"></button></div>
+      <div class="slider" style="flex:1 1 200px"><label for="pgpos"><span data-t="along"></span><b id="pgposv"></b></label><input id="pgpos" type="range" min="0" max="18" value="6"></div></div>
+    <div class="pair"><figure><div id="pgL"></div><figcaption id="pgLl"></figcaption></figure><figure><div id="pgR"></div><figcaption id="pgRl"></figcaption></figure></div>
+    <dl class="readout mt" id="pgRead"></dl>
+  </div>
+  <div class="panel">
+    <div class="ph"><h2 data-t="flockH"></h2></div>
+    <div class="flock" id="flock"></div>
+  </div>
+</div>
+<div class="prose mt"><p data-t="s2Short"></p></div>
+
+<!-- 3 Aitor's frog -->
+<div class="sechead"><h2><span class="n">3</span><span data-t="s3H"></span></h2><p data-t="s3S"></p></div>
+<div class="prose"><p data-t="s3P"></p></div>
+<h3 class="subhead" data-t="s3aH"></h3>
+<div class="prose"><p data-t="s3aP"></p></div>
+<div class="cols c2e mt">
+  <div class="panel">
+    <div class="ph"><h2 data-t="sgenPH"></h2></div>
+    <p class="cap" data-t="s3aW" style="margin-top:0"></p>
+    <div class="slider mt"><label for="nsteps"><span data-t="steps"></span><b id="nstepsv"></b></label><input id="nsteps" type="range" min="0" max="300" value="0"></div>
+    <dl class="readout mt" id="sgenRead"></dl>
+  </div>
+  <div class="panel">
+    <div class="ph"><h2 data-t="sgenCH"></h2></div>
+    <svg class="chart" id="cSgen"></svg>
+  </div>
+</div>
+<h3 class="subhead" data-t="s3bH"></h3>
+<div class="prose"><p data-t="s3bP"></p></div>
+<div class="cols c2 mt">
+  <div class="panel">
+    <div class="ph"><h2 data-t="wptH"></h2><span class="ref">IAPWS-95</span></div>
+    <svg class="chart" id="cW"></svg>
+    <div class="row mt"><div class="seg" role="group"><button id="wroad-a" type="button" data-t="wroadA"></button><button id="wroad-b" type="button" data-t="wroadB"></button></div></div>
+  </div>
+  <div class="panel">
+    <div class="ph"><h2 data-t="potH"></h2></div>
+    <div class="cellrow"><svg class="fig" id="pot" viewBox="0 0 120 190" role="img" aria-label="pot"></svg><svg class="chart" id="cWrho"></svg></div>
+    <dl class="readout mt" id="wread"></dl>
+    <p class="cap" id="wstate"></p>
+  </div>
+</div>
+<div id="trWater"></div>
+<div class="prose mt"><p data-t="s3bMoral"></p></div>
+<div class="panel mt">
+  <div class="ph"><h2 data-t="srcPH"></h2></div>
+  <div class="prose" data-t="src"></div>
+</div>
+
+<!-- summary -->
+<div class="sechead"><h2 data-t="takeH"></h2><p data-t="takeS"></p></div>
+<div class="features">
+  <div class="feat"><h4><span data-t="f1"></span></h4><p data-t="t1"></p></div>
+  <div class="feat"><h4><span data-t="f2"></span></h4><p data-t="t2"></p></div>
+  <div class="feat"><h4><span data-t="f3"></span></h4><p data-t="t3"></p></div>
+  <div class="feat"><h4><span data-t="f4"></span></h4><p data-t="t4"></p></div>
+  <div class="feat"><h4><span data-t="f5"></span></h4><p data-t="t5"></p></div>
+</div>
+<footer><div data-t="foot"></div></footer>
+</div>
+
+<!--LAB:js-->
 <script>
 (()=>{
-const R=String.raw;
-/* ---------- text (all mathematics in LaTeX) ---------- */
+'use strict';
+const R=String.raw, {md,mx,tl,word,num}=LAB;
+/* ---------- text: every piece of mathematics in LaTeX, \( … \) ---------- */
 const S={
 en:{
- title:"Around the critical point",
+ h1:R`Around the <span>critical point</span>`,
+ sub:"Liquid to gas without crossing a line · Thermodynamics, chapter 09",
  lede:"Liquid and gas are two faces of one fluid. Cross the boiling curve and the change is sudden: a meniscus appears, and the density jumps. Go around the critical point and you reach the same final state with no jump at all, and with no moment where you can say “now it is a gas”. Two everyday pictures, and a student’s frog, help to see how that can be.",
- roadsH:"Two roads from liquid to gas",
- roadA:"Road \\(\\mathrm{A}\\): across the line", roadB:"Road \\(\\mathrm{B}\\): around \\(\\mathrm{C}\\)", play:"Play", progress:"Progress",
- ptCap:R`Schematic \(P\)–\(T\) diagram. The liquid–gas coexistence curve ends at the critical point \(\mathrm{C}\,(T_\mathrm{c},P_\mathrm{c})\). Both roads start and end in the same states, \(1\) and \(2\). Road \(\mathrm{A}\) crosses the curve; road \(\mathrm{B}\) goes around its end, where there is no line to cross.`,
- stLiq:"Liquid.", stBoil:R`Liquid and vapour: boiling at constant \(T\) and \(P\). Two densities at once, and a meniscus between them.`, stGas:"Gas.", stOne:"One fluid, no meniscus. Its density changes smoothly.",
+ roadsH:"Two roads from liquid to gas", roadsS:"the same two states, joined across the line and around its end",
+ ptH:R`\(P\)–\(T\) diagram <em>schematic</em>`, ptRef:"ch. 09 · §11.1 · §12.1",
+ roadA:R`Road \(\mathrm{A}\): across the line`, roadB:R`Road \(\mathrm{B}\): around \(\mathrm{C}\)`,
+ ptCap:R`The liquid–gas coexistence curve ends at the critical point \(\mathrm{C}\,(T_\mathrm{c},P_\mathrm{c})\). Both roads start and end in the same states, \(1\) and \(2\). Road \(\mathrm{A}\) crosses the curve; road \(\mathrm{B}\) goes around its end, where there is no line to cross.`,
+ cellH:R`The cell <em>what an observer sees</em>`,
+ rdState:"State", rdPhases:"Phases", rdMen:"Meniscus", yes:"yes", no:"no",
+ stLiq:"liquid", stBoil:"liquid and vapour", stGas:"gas", stOne:"one fluid",
+ labA:R`Road \(\mathrm{A}\) · constant \(P\), heating across the boiling curve`, labB:R`Road \(\mathrm{B}\) · compress, heat above \(T_\mathrm{c}\), expand`,
+ stopO:R`First bubble. Boiling starts at constant \(T\) and \(P\): liquid and vapour coexist, with a meniscus between them.`,
+ stopD:R`Last drop. Everything is vapour: the density has jumped.`,
+ stopPc1:R`Crossing \(P = P_\mathrm{c}\) on the way up. Nothing happens: no bubble, no meniscus.`,
+ stopTc:R`Passing above \(\mathrm{C}\), at \(T = T_\mathrm{c}\). Still nothing to see: one fluid.`,
+ stopPc2:R`Crossing \(P = P_\mathrm{c}\) on the way down. Still one fluid, now gas-like. Where did it become a gas?`,
+ endA:R`State \(2\), reached by boiling.`, endB:R`State \(2\) again, and the fluid never boiled.`,
  along:"Along the road",
- s1H:"A stripe of colour",
+ s1H:"A stripe of colour", s1S:"neighbours look alike; the ends do not",
  s1P:"Each patch differs from its neighbour by less than the eye can notice. Yet the two ends are plainly different colours. Move along the stripe with the slider (or touch the stripe), then put the two ends side by side. With few patches the steps show; with many, they vanish.",
- endL:"liquid-like", endR:"gas-like", neigh:"Neighbours", bothEnds:"The two ends", position:"Position", patches:"Patches",
- patch:"patch",
- dE:(a,b,v)=>R`Colour difference between these two, \(\Delta E = ${a}\); between the two ends, \(\Delta E = ${b}\). The smallest difference the eye notices is \(\Delta E \approx 2.3\). ${v}`,
- seen:"visible", unseen:"not visible",
- s2H:"Pigeons from Bilbao to New York, the long way round",
- s2P:R`A toy model. Follow the land eastwards from Bilbao, through Europe and Siberia, across the Bering Strait and Canada, to New York. Every \(1000\un{km}\) we catch a pigeon. Each pigeon looks like the ones \(1000\un{km}\) on either side: neighbouring populations meet and mix. The pigeons of Bilbao and New York, put side by side, could hardly be more different. Where does the Bilbao pigeon end and the New York pigeon begin? Nowhere.`,
- s2Short:"The short way, straight across the Atlantic, has no pigeons in between. There the two populations would meet only as strangers, with nothing to blend them. That is road \\(\\mathrm{A}\\), across the line: two distinct phases face to face. The long way round is road \\(\\mathrm{B}\\).",
+ stripeH:R`The stripe <em>equal steps in CIELAB</em>`,
+ endL:"liquid-like", endR:"gas-like", neigh:"Neighbours", bothEnds:"The two ends", position:"Position", patches:"Patches", patch:"patch",
+ rdPair:R`\(\Delta E\), these two`, rdEnds:R`\(\Delta E\), the two ends`, rdJnd:"Just noticeable", rdSeen:"Visible?", seen:"yes", unseen:"no",
+ s2H:"Pigeons from Bilbao to New York, the long way round", s2S:"a toy model over real distances",
+ s2P:R`Follow the land eastwards from Bilbao, through Europe and Siberia, across the Bering Strait and Canada, to New York. Every \(1000\un{km}\) we catch a pigeon. Each pigeon looks like the ones \(1000\un{km}\) on either side: neighbouring populations meet and mix. The pigeons of Bilbao and New York, put side by side, could hardly be more different. Where does the Bilbao pigeon end and the New York pigeon begin? Nowhere.`,
+ mapH:R`The route <em>eastwards, over land</em>`, pairH:R`Two pigeons <em>neighbours, or the two ends</em>`, flockH:R`All the pigeons <em>one every \(1000\un{km}\)</em>`,
  pgEnds:"Bilbao and New York",
- pgRead:(d1,d2)=>R`These two pigeons were caught \(${d1}\un{km}\) apart. Bilbao and New York: \(${d2}\un{km}\) along the land route.`,
+ rdApart:"Caught apart", rdRoute:"Bilbao to New York",
  mapLand:"land route", mapSea:"short way, across the Atlantic", mapNote:"Schematic: longitude unrolled, so New York appears at both ends.",
- s3H:"Aitor’s frog",
+ s2Short:R`The short way, straight across the Atlantic, has no pigeons in between. There the two populations would meet only as strangers, with nothing to blend them. That is road \(\mathrm{A}\), across the line: two distinct phases face to face. The long way round is road \(\mathrm{B}\).`,
+ s3H:"Aitor’s frog", s3S:"a student’s story, as told and as changed",
  s3P:"A student, Aitor, brought this one. Put a frog in a pot of water and raise the temperature very slowly: the frog does not notice, it gets used to each step, and then, at some high temperature, it dies all at once. Throw it straight into the boiling pot and it dies at once.",
- s3aH:"As Aitor told it: road \\(\\mathrm{A}\\), walked slowly",
- s3aP:"The frog misses each small step, just as the eye misses each step of the stripe. But the story still ends in a sudden event at a sharp temperature, whether the frog went slowly or fast. Death is a line, and the frog crosses it either way. Going slowly hides the approach; it does not remove the line. So this is road \\(\\mathrm{A}\\) walked slowly, not road \\(\\mathrm{B}\\). Going slowly does change something real, though: the entropy produced on the way.",
- s3aW:R`Heat \(1\un{kg}\) of water from \(20\degC\) to \(100\degC\) by putting it in contact with \(N\) reservoirs, each a little hotter than the last (\(c \approx 4.18\un{kJ\,kg^{-1}\,K^{-1}}\), taken constant). \(N=1\) is the frog thrown into the boiling pot. The initial and final states are the same for every \(N\), and so is the entropy change of the water, \(\Delta S_\mathrm{w} = mc\ln(T_2/T_1)\). The entropy produced is \(S_\mathrm{gen} = mc\left[\ln\dfrac{T_2}{T_1} - \sum_{k=1}^{N}\dfrac{\Delta T}{T_k}\right]\), with \(\Delta T=(T_2-T_1)/N\) and \(T_k=T_1+k\,\Delta T\).`,
- steps:R`Steps \(N\)`,
- sgen:(n,s,w)=>R`\(N = ${n}\): \(S_\mathrm{gen} = ${s}\un{J/K}\), while \(\Delta S_\mathrm{w} = ${w}\un{J/K}\) for every \(N\).`,
+ s3aH:R`As Aitor told it: road \(\mathrm{A}\), walked slowly`,
+ s3aP:R`The frog misses each small step, just as the eye misses each step of the stripe. But the story still ends in a sudden event at a sharp temperature, whether the frog went slowly or fast. Death is a line, and the frog crosses it either way. Going slowly hides the approach; it does not remove the line. So this is road \(\mathrm{A}\) walked slowly, not road \(\mathrm{B}\). Going slowly does change something real, though: the entropy produced on the way.`,
+ sgenPH:R`Entropy produced <em>\(N\) reservoirs</em>`, sgenCH:R`\(S_\mathrm{gen}\) against \(N\) <em>log–log</em>`,
+ s3aW:R`Heat \(1\un{kg}\) of water from \(20\degC\) to \(100\degC\) by putting it in contact with \(N\) reservoirs, each a little hotter than the last (\(c \approx 4.18\un{kJ\,kg^{-1}\,K^{-1}}\), taken constant). \(N=1\) is the frog thrown into the boiling pot. The initial and final states are the same for every \(N\), and so is \(\Delta S_\mathrm{w} = mc\ln(T_2/T_1)\). The entropy produced is \(S_\mathrm{gen} = mc\left[\ln\dfrac{T_2}{T_1} - \sum_{k=1}^{N}\dfrac{\Delta T}{T_k}\right]\), with \(\Delta T=(T_2-T_1)/N\) and \(T_k=T_1+k\,\Delta T\).`,
+ steps:R`Steps \(N\)`, rdSgen:R`\(S_\mathrm{gen}\)`, rdDSw:R`\(\Delta S_\mathrm{w}\), every \(N\)`,
  s3bH:"Changed so that it fits: the frog in a sealed pot",
- s3bP:R`Two changes. First, the frog becomes an observer that does not die: a frog-shaped sensor that sees bubbles and measures the density of the water around it. Second, the open pot becomes a sealed, very strong one, a pressure cooker taken to the extreme, so that the water can be driven around its critical point, \(T_\mathrm{c} = 373.9\degC\), \(P_\mathrm{c} = 220.6\un{bar}\). Road \(\mathrm{A}\) is the open pot at \(1\un{bar}\), heated from \(20\degC\) to \(120\degC\). Road \(\mathrm{B}\) compresses the cold water to \(250\un{bar}\), heats it to \(400\degC\), lets it expand to \(1\un{bar}\), and cools the steam to \(120\degC\). Both roads start and end in the same states. The numbers are those of real water (IAPWS-95).`,
+ s3bP:R`Two changes. First, the frog becomes an observer that does not die: a frog-shaped sensor that sees bubbles and measures the density of the water around it. Second, the open pot becomes a sealed, very strong one, a pressure cooker taken to the extreme, so that the water can be driven around its critical point, \(T_\mathrm{c} = 373.9\degC\), \(P_\mathrm{c} = 220.6\un{bar}\). Road \(\mathrm{A}\) is the open pot at \(1\un{bar}\), heated from \(20\degC\) to \(120\degC\). Road \(\mathrm{B}\) compresses the cold water to \(250\un{bar}\), heats it to \(400\degC\), lets it expand to \(1\un{bar}\), and cools the steam to \(120\degC\). Both roads start and end in the same states. The numbers are those of real water.`,
+ wptH:R`Water, \(P\)–\(T\) <em>the two roads</em>`, potH:R`The pot <em>the frog-sensor</em>`,
  wroadA:R`Road \(\mathrm{A}\): open pot`, wroadB:R`Road \(\mathrm{B}\): sealed pot, around \(\mathrm{C}\)`,
- wA1:"Liquid water. The sensor sees no bubbles yet.",
- wA2:R`Boiling at \(99.6\degC\): bubbles, and two densities at once, \(959\) and \(0.59\un{kg/m^3}\). Heat goes in, but the temperature does not rise. However slowly you heat, the sensor sees this.`,
- wA3:"Steam. The jump has happened, and the sensor saw it.",
+ wlabA:R`Road \(\mathrm{A}\) · open pot, \(1\un{bar}\), \(20\degC \to 120\degC\)`, wlabB:R`Road \(\mathrm{B}\) · \(250\un{bar}\), \(400\degC\), \(1\un{bar}\), \(120\degC\)`,
+ rdBub:"Bubbles",
+ wA1:"Liquid water. The sensor sees no bubbles yet.", wA3:"Steam. The jump has happened, and the sensor saw it.",
+ wA2:R`Boiling at \(99.6\degC\): bubbles, and two densities at once. Heat goes in, but the temperature does not rise.`,
  wB1:R`Compressing the cold water to \(250\un{bar}\): almost nothing changes.`,
- wB2:R`Heating at \(250\un{bar}\), above \(P_\mathrm{c}\). The density falls, steeply near \(385\degC\) (about \(40\un{kg\,m^{-3}}\) per kelvin), but continuously: no bubble, no meniscus, no pause in the temperature.`,
- wB3:R`Expanding at \(400\degC\), above \(T_\mathrm{c}\). The density keeps falling, smoothly, down to that of a thin gas.`,
- wB4:R`Cooling the steam at \(1\un{bar}\) to \(120\degC\): the same final state as road \(\mathrm{A}\). The water never boiled.`,
- wread:(T,P,r)=>R`\(T = ${T}\degC\), \(P = ${P}\un{bar}\), \(\rho = ${r}\un{kg/m^3}\)`,
- s3bMoral:"In Aitor’s version the frog fails to notice because it goes slowly; a careful observer would still find the moment. On road \\(\\mathrm{B}\\) nobody can find it, however carefully they look and however fast they go, because there is no such moment. That is what the critical point allows.",
- srcH:"Is the frog story true?",
+ wB2:R`Heating at \(250\un{bar}\), above \(P_\mathrm{c}\): the density falls, steeply near \(385\degC\), but continuously.`,
+ wB3:R`Expanding at \(400\degC\), above \(T_\mathrm{c}\): the density keeps falling, smoothly.`,
+ wB4:R`Cooling the steam at \(1\un{bar}\) to \(120\degC\).`,
+ wstopO:R`First bubble at \(99.6\degC\). From here heat goes in and the temperature stays put: two densities at once, \(959\) and \(0.59\un{kg/m^3}\). However slowly you heat, the sensor sees it.`,
+ wstopD:R`Last drop. All steam: the sensor saw the jump.`,
+ wstop1:R`\(250\un{bar}\) reached, above \(P_\mathrm{c}\). The cold water has barely changed.`,
+ wstopTc:R`\(T_\mathrm{c}\) passed at \(250\un{bar}\). The density falls fastest here, near \(385\degC\) (about \(40\un{kg\,m^{-3}}\) per kelvin), but continuously: no bubble, no meniscus, no pause in the temperature.`,
+ wstop3:R`Back at \(1\un{bar}\), still at \(400\degC\): a thin gas, and the water never boiled.`,
+ wendA:R`Steam at \(120\degC\) and \(1\un{bar}\), reached by boiling.`, wendB:R`The same steam, and the water never boiled.`,
+ s3bMoral:R`In Aitor’s version the frog fails to notice because it goes slowly; a careful observer would still find the moment. On road \(\mathrm{B}\) nobody can find it, however carefully they look and however fast they go, because there is no such moment. That is what the critical point allows.`,
+ srcPH:R`Is the frog story true? <em>the sources, read</em>`,
  src:R`<p>Partly. It depends on how slowly the water is heated, which is the part of the story a physicist should notice.</p>
 <ol>
 <li><b>Goltz, 1869.</b> A frog without its brain sits still in slowly heated water until it dies, while a normal frog “leaps away, or, if confined, becomes violent in his attempts to escape as soon as the temperature of the water reaches \(30^\circ\) or thereabouts” (as reported by Sedgwick 1888, p. 396).</li>
@@ -280,54 +212,73 @@ en:{
 </ol>
 <p>So both of Aitor’s frogs are on record: the frog heated extremely slowly that died without moving (Jena, 1870s), and the frog thrown into boiling water that dies at once (Melton). Whether the slow frog reacts depends on the rate, as Heinzmann already argued: the nerves respond to how fast a stimulus changes, not only to how large it is. A frog free to leave, heated at the rates biologists use today, gets out.</p>
 <p class="note">Read in the original: Sedgwick 1888, Scripture 1897, Fast Company 1995, Gibbons 2007. Goltz, Heinzmann and Fratscher are cited as Sedgwick and Scripture report them; their own papers were not available to us. The Wikipedia article on the boiling frog quotes Sedgwick with “response” where he wrote “repose”.</p>`,
- takeH:"What the pictures say",
+ takeH:"What the pictures say", takeS:"five lines to keep",
+ f1:"Neighbours alike", f2:R`Road \(\mathrm{A}\)`, f3:R`Road \(\mathrm{B}\)`, f4:"No answer", f5:"Slowly is not around",
  t1:"Neighbouring states always look alike. The change shows only when distant states are compared.",
- t2:"Road \\(\\mathrm{A}\\), across the coexistence curve: two distinct phases side by side, a boundary between them, latent heat and a jump in density.",
- t3:"Road \\(\\mathrm{B}\\), around the critical point: the same initial and final states, reached continuously. “Liquid” and “gas” name two regions of one fluid phase; above the critical point there is no line between them.",
- t4:"Where along road \\(\\mathrm{B}\\) did the liquid become a gas? The question has no answer, just as there is no patch where the colour changes and no city where the pigeons change.",
+ t2:"Across the coexistence curve: two distinct phases side by side, a boundary between them, latent heat and a jump in density.",
+ t3:"Around the critical point: the same states, reached continuously. “Liquid” and “gas” name two regions of one fluid phase.",
+ t4:R`Where along road \(\mathrm{B}\) did the liquid become a gas? There is no such place, as there is no patch where the colour changes and no city where the pigeons change.`,
  t5:"Going slowly hides the steps; it does not remove a line (Aitor’s frog). Only going around the critical point removes it (the frog in the sealed pot).",
- foot:"Thermodynamics · the critical point. The pigeons are invented, a toy model; the route and its distances are real great-circle distances between the towns shown. Water: IAPWS-95."
+ foot:"Josu M. Igartua · UPV/EHU · Thermodynamics. The pigeons are invented, a toy model; the route and its distances are real great-circle distances between the towns shown. Water: IAPWS-95."
 },
 eu:{
- title:"Puntu kritikoaren inguruan",
+ h1:R`Puntu kritikoaren <span>inguruan</span>`,
+ sub:"Likidotik gasera, lerrorik zeharkatu gabe · Termodinamika, 09. gaia",
  lede:"Likidoa eta gasa fluido beraren bi aurpegi dira. Irakite-kurba zeharkatzen bada, aldaketa bat-batekoa da: meniskoa agertzen da, eta dentsitateak jauzi egiten du. Puntu kritikoaren inguruan joanez gero, amaierako egoera bera lortzen da inolako jauzirik gabe, eta ez dago «orain gasa da» esan daitekeen unerik. Eguneroko bi irudik, eta ikasle baten igelak, laguntzen dute hori nola izan daitekeen ikusten.",
- roadsH:"Likidotik gasera, bi bide",
- roadA:"\\(\\mathrm{A}\\) bidea: lerroa zeharkatuz", roadB:"\\(\\mathrm{B}\\) bidea: \\(\\mathrm{C}\\)-ren inguruan", play:"Abiarazi", progress:"Aurrerapena",
- ptCap:R`\(P\)–\(T\) diagrama eskematikoa. Likido-gas koexistentzia-kurba puntu kritikoan amaitzen da, \(\mathrm{C}\,(T_\mathrm{c},P_\mathrm{c})\). Bi bideak egoera beretan hasi eta amaitzen dira, \(1\) eta \(2\). \(\mathrm{A}\) bideak kurba zeharkatzen du; \(\mathrm{B}\) bidea kurbaren muturraren inguruan doa, zeharkatzeko lerrorik ez dagoen tokitik.`,
- stLiq:"Likidoa.", stBoil:R`Likidoa eta lurruna: irakiten, \(T\) eta \(P\) konstantean. Bi dentsitate aldi berean, eta meniskoa bien artean.`, stGas:"Gasa.", stOne:"Fluido bakarra, meniskorik gabe. Bere dentsitatea leunki aldatzen da.",
+ roadsH:"Likidotik gasera, bi bide", roadsS:"bi egoera berak, lerroa zeharkatuz eta haren muturraren inguruan lotuak",
+ ptH:R`\(P\)–\(T\) diagrama <em>eskematikoa</em>`, ptRef:"09. gaia · §11.1 · §12.1",
+ roadA:R`\(\mathrm{A}\) bidea: lerroa zeharkatuz`, roadB:R`\(\mathrm{B}\) bidea: \(\mathrm{C}\)-ren inguruan`,
+ ptCap:R`Likido-gas koexistentzia-kurba puntu kritikoan amaitzen da, \(\mathrm{C}\,(T_\mathrm{c},P_\mathrm{c})\). Bi bideak egoera beretan hasi eta amaitzen dira, \(1\) eta \(2\). \(\mathrm{A}\) bideak kurba zeharkatzen du; \(\mathrm{B}\) bidea kurbaren muturraren inguruan doa, zeharkatzeko lerrorik ez dagoen tokitik.`,
+ cellH:R`Gelaxka <em>behatzaile batek ikusten duena</em>`,
+ rdState:"Egoera", rdPhases:"Faseak", rdMen:"Meniskoa", yes:"bai", no:"ez",
+ stLiq:"likidoa", stBoil:"likidoa eta lurruna", stGas:"gasa", stOne:"fluido bakarra",
+ labA:R`\(\mathrm{A}\) bidea · \(P\) konstantea, irakite-kurba zeharkatuz berotzen`, labB:R`\(\mathrm{B}\) bidea · konprimitu, \(T_\mathrm{c}\)-ren gainetik berotu, hedatu`,
+ stopO:R`Lehen burbuila. Irakitea hasten da \(T\) eta \(P\) konstantean: likidoa eta lurruna batera bizi dira, meniskoa bien artean dutela.`,
+ stopD:R`Azken tanta. Dena lurruna da: dentsitateak jauzi egin du.`,
+ stopPc1:R`\(P = P_\mathrm{c}\) zeharkatzen, gorantz. Ez da ezer gertatzen: ez burbuilarik, ez meniskorik.`,
+ stopTc:R`\(\mathrm{C}\)-ren gainetik igarotzen, \(T = T_\mathrm{c}\)-n. Oraindik ez dago ezer ikusteko: fluido bakarra.`,
+ stopPc2:R`\(P = P_\mathrm{c}\) zeharkatzen, beherantz. Fluido bakarra da oraindik, orain gas-itxurakoa. Non bihurtu da gas?`,
+ endA:R`\(2\) egoera, irakinez lortua.`, endB:R`\(2\) egoera berriro, eta fluidoak ez du inoiz irakin.`,
  along:"Bidean zehar",
- s1H:"Kolore-zerrenda bat",
+ s1H:"Kolore-zerrenda bat", s1S:"ondokoak antzekoak dira; muturrak, ez",
  s1P:"Lauki bakoitza bere ondokoarengandik begiak antzeman dezakeena baino gutxiago bereizten da. Hala ere, bi muturrak argi eta garbi kolore desberdinak dira. Mugitu zerrendan zehar graduatzailearekin (edo ukitu zerrenda), eta jarri gero bi muturrak elkarren ondoan. Lauki gutxirekin urratsak ikusten dira; askorekin, desagertu egiten dira.",
- endL:"likido-itxurakoa", endR:"gas-itxurakoa", neigh:"Ondokoak", bothEnds:"Bi muturrak", position:"Kokapena", patches:"Laukiak",
- patch:"laukia",
- dE:(a,b,v)=>R`Bi hauen arteko kolore-diferentzia, \(\Delta E = ${a}\); bi muturren artean, \(\Delta E = ${b}\). Begiak antzematen duen diferentziarik txikiena \(\Delta E \approx 2{,}3\) da. ${v}`,
- seen:"ikusten da", unseen:"ez da ikusten",
- s2H:"Usoak Bilbotik New Yorkera, bide luzetik",
- s2P:R`Jostailu-eredu bat. Jarraitu lehorrari ekialderantz Bilbotik abiatuta: Europa eta Siberia zeharkatu, Bering itsasartea igaro, Kanada gurutzatu eta New Yorkera iritsi. \(1000\un{km}\)-ro uso bat harrapatzen dugu. Uso bakoitza alde bietara \(1000\un{km}\)-ra dauden usoen antzekoa da: ondoko populazioak elkartu eta nahasten dira. Bilboko eta New Yorkeko usoak, ordea, elkarren ondoan jarrita, ezin desberdinagoak dira. Non amaitzen da Bilboko usoa eta non hasten da New Yorkekoa? Inon ere ez.`,
- s2Short:"Bide laburrak, Atlantikoa zuzenean zeharkatzen duenak, ez du tarteko usorik. Han bi populazioak arrotz gisa baino ez lirateke elkartuko, nahasteko ezer gabe. Hori da \\(\\mathrm{A}\\) bidea, lerroa zeharkatzen duena: bi fase desberdin aurrez aurre. Bide luzea \\(\\mathrm{B}\\) bidea da.",
+ stripeH:R`Zerrenda <em>urrats berdinak CIELAB espazioan</em>`,
+ endL:"likido-itxurakoa", endR:"gas-itxurakoa", neigh:"Ondokoak", bothEnds:"Bi muturrak", position:"Kokapena", patches:"Laukiak", patch:"laukia",
+ rdPair:R`\(\Delta E\), bi hauek`, rdEnds:R`\(\Delta E\), bi muturrak`, rdJnd:"Antzemateko muga", rdSeen:"Ikusten da?", seen:"bai", unseen:"ez",
+ s2H:"Usoak Bilbotik New Yorkera, bide luzetik", s2S:"jostailu-eredu bat, benetako distantzietan",
+ s2P:R`Jarraitu lehorrari ekialderantz Bilbotik abiatuta: Europa eta Siberia zeharkatu, Bering itsasartea igaro, Kanada gurutzatu eta New Yorkera iritsi. \(1000\un{km}\)-ro uso bat harrapatzen dugu. Uso bakoitza alde bietara \(1000\un{km}\)-ra dauden usoen antzekoa da: ondoko populazioak elkartu eta nahasten dira. Bilboko eta New Yorkeko usoak, ordea, elkarren ondoan jarrita, ezin desberdinagoak dira. Non amaitzen da Bilboko usoa eta non hasten da New Yorkekoa? Inon ere ez.`,
+ mapH:R`Ibilbidea <em>ekialderantz, lehorrez</em>`, pairH:R`Bi uso <em>ondokoak, edo bi muturrak</em>`, flockH:R`Uso guztiak <em>\(1000\un{km}\)-ro bat</em>`,
  pgEnds:"Bilbo eta New York",
- pgRead:(d1,d2)=>R`Bi uso hauek \(${d1}\un{km}\)-ko tartearekin harrapatu ziren. Bilbo eta New York: \(${d2}\un{km}\) lehorreko bidetik.`,
+ rdApart:"Bien arteko tartea", rdRoute:"Bilbotik New Yorkera",
  mapLand:"lehorreko bidea", mapSea:"bide laburra, Atlantikoan zehar", mapNote:"Eskematikoa: longitudea zabalduta dago; horregatik New York bi muturretan ageri da.",
- s3H:"Aitorren igela",
+ s2Short:R`Bide laburrak, Atlantikoa zuzenean zeharkatzen duenak, ez du tarteko usorik. Han bi populazioak arrotz gisa baino ez lirateke elkartuko, nahasteko ezer gabe. Hori da \(\mathrm{A}\) bidea, lerroa zeharkatzen duena: bi fase desberdin aurrez aurre. Bide luzea \(\mathrm{B}\) bidea da.`,
+ s3H:"Aitorren igela", s3S:"ikasle baten istorioa, kontatu bezala eta aldatuta",
  s3P:"Ikasle batek, Aitorrek, ekarri digu hau. Jarri igel bat ur-lapiko batean eta igo tenperatura oso poliki: igelak ez du ezer sumatzen, urrats bakoitzera ohitzen da, eta gero, tenperatura altu batean, bat-batean hiltzen da. Bota zuzenean irakiten dagoen lapikora, eta berehala hiltzen da.",
- s3aH:"Aitorrek kontatu bezala: \\(\\mathrm{A}\\) bidea, poliki eginda",
- s3aP:"Igelak ez ditu urrats txikiak sumatzen, begiak zerrendaren urratsak sumatzen ez dituen bezala. Baina istorioa gertaera bat-bateko batekin amaitzen da, tenperatura zehatz batean, igela poliki edo azkar joan. Heriotza lerro bat da, eta igelak zeharkatu egiten du, edozein modutan. Poliki joateak hurbilketa ezkutatzen du; ez du lerroa kentzen. Beraz, hau \\(\\mathrm{A}\\) bidea da, poliki eginda, ez \\(\\mathrm{B}\\) bidea. Poliki joateak badu, ordea, benetako ondoriorik: bidean sortutako entropia.",
- s3aW:R`Berotu \(1\un{kg}\) ur \(20\degC\)-tik \(100\degC\)-ra, \(N\) bero-iturrirekin kontaktuan jarriz, bakoitza aurrekoa baino apur bat beroagoa (\(c \approx 4{,}18\un{kJ\,kg^{-1}\,K^{-1}}\), konstantetzat hartuta). \(N=1\) irakiten dagoen lapikora botatako igela da. Hasierako eta amaierako egoerak berak dira \(N\) guztietarako, baita uraren entropia-aldaketa ere, \(\Delta S_\mathrm{w} = mc\ln(T_2/T_1)\). Sortutako entropia \(S_\mathrm{gen} = mc\left[\ln\dfrac{T_2}{T_1} - \sum_{k=1}^{N}\dfrac{\Delta T}{T_k}\right]\) da, non \(\Delta T=(T_2-T_1)/N\) eta \(T_k=T_1+k\,\Delta T\).`,
- steps:R`Urratsak, \(N\)`,
- sgen:(n,s,w)=>R`\(N = ${n}\): \(S_\mathrm{gen} = ${s}\un{J/K}\); \(\Delta S_\mathrm{w} = ${w}\un{J/K}\), \(N\) guztietarako.`,
+ s3aH:R`Aitorrek kontatu bezala: \(\mathrm{A}\) bidea, poliki eginda`,
+ s3aP:R`Igelak ez ditu urrats txikiak sumatzen, begiak zerrendaren urratsak sumatzen ez dituen bezala. Baina istorioa gertaera bat-bateko batekin amaitzen da, tenperatura zehatz batean, igela poliki edo azkar joan. Heriotza lerro bat da, eta igelak zeharkatu egiten du, edozein modutan. Poliki joateak hurbilketa ezkutatzen du; ez du lerroa kentzen. Beraz, hau \(\mathrm{A}\) bidea da, poliki eginda, ez \(\mathrm{B}\) bidea. Poliki joateak badu, ordea, benetako ondoriorik: bidean sortutako entropia.`,
+ sgenPH:R`Sortutako entropia <em>\(N\) bero-iturri</em>`, sgenCH:R`\(S_\mathrm{gen}\), \(N\)-ren arabera <em>log–log</em>`,
+ s3aW:R`Berotu \(1\un{kg}\) ur \(20\degC\)-tik \(100\degC\)-ra, \(N\) bero-iturrirekin kontaktuan jarriz, bakoitza aurrekoa baino apur bat beroagoa (\(c \approx 4{,}18\un{kJ\,kg^{-1}\,K^{-1}}\), konstantetzat hartuta). \(N=1\) irakiten dagoen lapikora botatako igela da. Hasierako eta amaierako egoerak berak dira \(N\) guztietarako, baita \(\Delta S_\mathrm{w} = mc\ln(T_2/T_1)\) ere. Sortutako entropia \(S_\mathrm{gen} = mc\left[\ln\dfrac{T_2}{T_1} - \sum_{k=1}^{N}\dfrac{\Delta T}{T_k}\right]\) da, non \(\Delta T=(T_2-T_1)/N\) eta \(T_k=T_1+k\,\Delta T\).`,
+ steps:R`Urratsak, \(N\)`, rdSgen:R`\(S_\mathrm{gen}\)`, rdDSw:R`\(\Delta S_\mathrm{w}\), \(N\) guztietarako`,
  s3bH:"Egokitzeko aldatuta: igela lapiko itxi batean",
- s3bP:R`Bi aldaketa. Lehenik, igela hiltzen ez den behatzaile bihurtzen da: igel-itxurako sentsore bat, burbuilak ikusten dituena eta inguruko uraren dentsitatea neurtzen duena. Bigarrenik, lapiko irekia lapiko itxi eta oso sendo bihurtzen da, muturreraino eramandako presio-lapikoa, ura bere puntu kritikoaren inguruan eraman ahal izateko, \(T_\mathrm{c} = 373{,}9\degC\), \(P_\mathrm{c} = 220{,}6\un{bar}\). \(\mathrm{A}\) bidea lapiko irekia da, \(1\un{bar}\)-ean, \(20\degC\)-tik \(120\degC\)-ra berotua. \(\mathrm{B}\) bideak ur hotza \(250\un{bar}\)-era konprimatzen du, \(400\degC\)-ra berotzen du, \(1\un{bar}\)-era hedatzen uzten du, eta lurruna \(120\degC\)-ra hozten du. Bi bideak egoera beretan hasi eta amaitzen dira. Zenbakiak benetako urarenak dira (IAPWS-95).`,
- wroadA:"\\(\\mathrm{A}\\) bidea: lapiko irekia", wroadB:"\\(\\mathrm{B}\\) bidea: lapiko itxia, \\(\\mathrm{C}\\)-ren inguruan",
- wA1:"Ur likidoa. Sentsoreak ez du oraindik burbuilarik ikusten.",
- wA2:R`Irakiten \(99{,}6\degC\)-tan: burbuilak, eta bi dentsitate aldi berean, \(959\) eta \(0{,}59\un{kg/m^3}\). Beroa sartzen da, baina tenperatura ez da igotzen. Berotzea poliki eginda ere, sentsoreak hau ikusten du.`,
- wA3:"Lurruna. Jauzia gertatu da, eta sentsoreak ikusi du.",
+ s3bP:R`Bi aldaketa. Lehenik, igela hiltzen ez den behatzaile bihurtzen da: igel-itxurako sentsore bat, burbuilak ikusten dituena eta inguruko uraren dentsitatea neurtzen duena. Bigarrenik, lapiko irekia lapiko itxi eta oso sendo bihurtzen da, muturreraino eramandako presio-lapikoa, ura bere puntu kritikoaren inguruan eraman ahal izateko, \(T_\mathrm{c} = 373{,}9\degC\), \(P_\mathrm{c} = 220{,}6\un{bar}\). \(\mathrm{A}\) bidea lapiko irekia da, \(1\un{bar}\)-ean, \(20\degC\)-tik \(120\degC\)-ra berotua. \(\mathrm{B}\) bideak ur hotza \(250\un{bar}\)-era konprimatzen du, \(400\degC\)-ra berotzen du, \(1\un{bar}\)-era hedatzen uzten du, eta lurruna \(120\degC\)-ra hozten du. Bi bideak egoera beretan hasi eta amaitzen dira. Zenbakiak benetako urarenak dira.`,
+ wptH:R`Ura, \(P\)–\(T\) <em>bi bideak</em>`, potH:R`Lapikoa <em>igel-sentsorea</em>`,
+ wroadA:R`\(\mathrm{A}\) bidea: lapiko irekia`, wroadB:R`\(\mathrm{B}\) bidea: lapiko itxia, \(\mathrm{C}\)-ren inguruan`,
+ wlabA:R`\(\mathrm{A}\) bidea · lapiko irekia, \(1\un{bar}\), \(20\degC \to 120\degC\)`, wlabB:R`\(\mathrm{B}\) bidea · \(250\un{bar}\), \(400\degC\), \(1\un{bar}\), \(120\degC\)`,
+ rdBub:"Burbuilak",
+ wA1:"Ur likidoa. Sentsoreak ez du oraindik burbuilarik ikusten.", wA3:"Lurruna. Jauzia gertatu da, eta sentsoreak ikusi du.",
+ wA2:R`Irakiten \(99{,}6\degC\)-tan: burbuilak, eta bi dentsitate aldi berean. Beroa sartzen da, baina tenperatura ez da igotzen.`,
  wB1:R`Ur hotza \(250\un{bar}\)-era konprimatzen: ia ezer ez da aldatzen.`,
- wB2:R`\(250\un{bar}\)-ean berotzen, \(P_\mathrm{c}\)-ren gainetik. Dentsitatea jaisten da, \(385\degC\) inguruan oso azkar (\(40\un{kg\,m^{-3}}\) inguru kelvin bakoitzeko), baina modu jarraituan: burbuilarik, meniskorik eta tenperaturaren etenik gabe.`,
- wB3:R`\(400\degC\)-tan hedatzen, \(T_\mathrm{c}\)-ren gainetik. Dentsitateak jaisten jarraitzen du, leunki, gas arin batenera arte.`,
- wB4:R`Lurruna \(1\un{bar}\)-ean \(120\degC\)-ra hozten: \(\mathrm{A}\) bidearen amaierako egoera bera. Urak ez du inoiz irakin.`,
- wread:(T,P,r)=>R`\(T = ${T}\degC\), \(P = ${P}\un{bar}\), \(\rho = ${r}\un{kg/m^3}\)`,
- s3bMoral:"Aitorren bertsioan igelak ez du sumatzen poliki doalako; behatzaile arretatsu batek unea aurkituko luke. \\(\\mathrm{B}\\) bidean inork ezin du aurkitu, arreta handiz begiratuta ere eta azkar joanda ere, ez dagoelako halako unerik. Horixe ahalbidetzen du puntu kritikoak.",
- srcH:"Egia al da igelaren istorioa?",
+ wB2:R`\(250\un{bar}\)-ean berotzen, \(P_\mathrm{c}\)-ren gainetik: dentsitatea jaisten da, \(385\degC\) inguruan oso azkar, baina modu jarraituan.`,
+ wB3:R`\(400\degC\)-tan hedatzen, \(T_\mathrm{c}\)-ren gainetik: dentsitateak jaisten jarraitzen du, leunki.`,
+ wB4:R`Lurruna \(1\un{bar}\)-ean \(120\degC\)-ra hozten.`,
+ wstopO:R`Lehen burbuila \(99{,}6\degC\)-tan. Hemendik aurrera beroa sartzen da eta tenperatura ez da aldatzen: bi dentsitate aldi berean, \(959\) eta \(0{,}59\un{kg/m^3}\). Poliki berotuta ere, sentsoreak ikusten du.`,
+ wstopD:R`Azken tanta. Dena lurruna: sentsoreak jauzia ikusi du.`,
+ wstop1:R`\(250\un{bar}\)-era iritsi gara, \(P_\mathrm{c}\)-ren gainetik. Ur hotza ia ez da aldatu.`,
+ wstopTc:R`\(T_\mathrm{c}\) gainditu da \(250\un{bar}\)-ean. Hemen jaisten da dentsitatea azkarren, \(385\degC\) inguruan (\(40\un{kg\,m^{-3}}\) inguru kelvin bakoitzeko), baina modu jarraituan: burbuilarik, meniskorik eta tenperaturaren etenik gabe.`,
+ wstop3:R`Berriro \(1\un{bar}\)-ean, oraindik \(400\degC\)-tan: gas arin bat, eta urak ez du inoiz irakin.`,
+ wendA:R`Lurruna \(120\degC\)-tan eta \(1\un{bar}\)-ean, irakinez lortua.`, wendB:R`Lurrun bera, eta urak ez du inoiz irakin.`,
+ s3bMoral:R`Aitorren bertsioan igelak ez du sumatzen poliki doalako; behatzaile arretatsu batek unea aurkituko luke. \(\mathrm{B}\) bidean inork ezin du aurkitu, arreta handiz begiratuta ere eta azkar joanda ere, ez dagoelako halako unerik. Horixe ahalbidetzen du puntu kritikoak.`,
+ srcPH:R`Egia al da igelaren istorioa? <em>iturriak, irakurrita</em>`,
  src:R`<p>Neurri batean. Ura zein poliki berotzen den, horren araberakoa da, eta hori da istorioan fisikari batek ikusi behar duena.</p>
 <ol>
 <li><b>Goltz, 1869.</b> Garunik gabeko igela geldi geratzen da poliki berotutako uretan hil arte; igel normala, berriz, «leaps away, or, if confined, becomes violent in his attempts to escape as soon as the temperature of the water reaches \(30^\circ\) or thereabouts» (Sedgwick 1888-k jasoa, 396. or.).</li>
@@ -338,43 +289,21 @@ eu:{
 </ol>
 <p>Beraz, Aitorren bi igelak jasota daude: oso poliki berotuta mugitu gabe hil zena (Jena, 1870eko hamarkada), eta irakiten dagoen urera botata berehala hiltzen dena (Melton). Igel poliki berotuak erreakzionatzen duen ala ez abiaduraren araberakoa da, Heinzmannek jada esan zuen bezala: nerbioek estimulua zein azkar aldatzen den hartzen dute kontuan, ez bakarrik zein handia den. Irteteko aske dagoen igela, gaur egun biologoek erabiltzen dituzten abiaduretan berotuta, kanpora ateratzen da.</p>
 <p class="note">Jatorrizkoan irakurriak: Sedgwick 1888, Scripture 1897, Fast Company 1995, Gibbons 2007. Goltz, Heinzmann eta Fratscher Sedgwickek eta Scripturek jasotzen duten bezala aipatzen dira; haien artikuluak ez ditugu eskuratu. Wikipediako artikuluak Sedgwick aipatzean «response» dio, hark «repose» idatzi zuen tokian.</p>`,
- takeH:"Irudiek esaten dutena",
+ takeH:"Irudiek esaten dutena", takeS:"gogoan hartzeko bost lerro",
+ f1:"Ondokoak, antzekoak", f2:R`\(\mathrm{A}\) bidea`, f3:R`\(\mathrm{B}\) bidea`, f4:"Erantzunik ez", f5:"Poliki ez da inguruan",
  t1:"Ondoko egoerak beti dira antzekoak. Aldaketa urruneko egoerak alderatzean baino ez da agertzen.",
- t2:"\\(\\mathrm{A}\\) bidea, koexistentzia-kurba zeharkatuz: bi fase desberdin elkarren ondoan, haien arteko muga, bero sorra eta dentsitate-jauzia.",
- t3:"\\(\\mathrm{B}\\) bidea, puntu kritikoaren inguruan: hasierako eta amaierako egoera berberak, modu jarraituan lortuak. «Likidoa» eta «gasa» fase fluido bakarraren bi eskualderen izenak dira; puntu kritikoaren gainetik ez dago haien arteko lerrorik.",
- t4:"\\(\\mathrm{B}\\) bidean, non bihurtu zen likidoa gas? Galderak ez du erantzunik, zerrendan kolorea aldatzen den laukirik eta usoak aldatzen diren hiririk ez dagoen bezala.",
+ t2:"Koexistentzia-kurba zeharkatuz: bi fase desberdin elkarren ondoan, haien arteko muga, bero sorra eta dentsitate-jauzia.",
+ t3:"Puntu kritikoaren inguruan: egoera berberak, modu jarraituan lortuak. «Likidoa» eta «gasa» fase fluido bakarraren bi eskualderen izenak dira.",
+ t4:R`\(\mathrm{B}\) bidean, non bihurtu zen likidoa gas? Ez dago halako tokirik, zerrendan kolorea aldatzen den laukirik eta usoak aldatzen diren hiririk ez dagoen bezala.`,
  t5:"Poliki joateak urratsak ezkutatzen ditu; ez du lerroa kentzen (Aitorren igela). Puntu kritikoaren inguruan joateak bakarrik kentzen du (igela lapiko itxian).",
- foot:"Termodinamika · puntu kritikoa. Usoak asmatuak dira, jostailu-eredu bat; bidea eta haren distantziak benetakoak dira, erakutsitako herrien arteko zirkulu handiko distantziak. Ura: IAPWS-95."
+ foot:"Josu M. Igartua · UPV/EHU · Termodinamika. Usoak asmatuak dira, jostailu-eredu bat; bidea eta haren distantziak benetakoak dira, erakutsitako herrien arteko zirkulu handiko distantziak. Ura: IAPWS-95."
 }};
 let L='en';
 try{ if((location.hash||'').toLowerCase()==='#eu') L='eu'; else { const s=localStorage.getItem('cp-lang'); if(s==='eu'||s==='en') L=s; } }catch(e){}
+LAB.lang=L;
 const t=k=>S[L][k];
-/* a number for TeX: thin-space thousands, decimal point (EN) or comma (EU) */
-const num=(x,d=0)=>{const s=Math.abs(x).toFixed(d),[i,f]=s.split('.');const ii=i.length>3?i.replace(/\B(?=(\d{3})+(?!\d))/g,'\\,'):i;return (x<0?'-':'')+(f!==undefined?ii+(L==='eu'?'{,}':'.')+f:ii);};
-
-/* ---------- MathJax helpers ---------- */
-const NS='http://www.w3.org/2000/svg';
-const hasMJ=()=>!!(window.MathJax&&window.MathJax.tex2svg);
-function tset(node){ if(!hasMJ())return; try{MathJax.typesetClear([node]);MathJax.typeset([node]);}catch(e){} }
-function setTex(node,html){ node.innerHTML=html; tset(node); }
-const texCache=new Map();
-function texSVG(tex){
- if(!hasMJ())return null;
- let c=texCache.get(tex);
- if(!c){const s=MathJax.tex2svg(tex,{display:false}).querySelector('svg');c={html:s.outerHTML,vb:s.getAttribute('viewBox').split(/[\s,]+/).map(Number)};texCache.set(tex,c);}
- return c;
-}
-function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
-/* place TeX in an SVG drawing: (x,y) is the baseline point; anchor as text-anchor */
-function svgTex(parent,x,y,tex,size,anchor,color){
- const c=texSVG(tex);
- if(!c) return el('text',{x,y,'font-size':size,'text-anchor':anchor||'start',fill:color||'var(--ink)','font-style':'italic','font-family':'Spectral, Georgia, serif'},parent,tex.replace(/\\[a-zA-Z]+|[{}^_\\]/g,''));
- const w=c.vb[2]/1000*size,h=c.vb[3]/1000*size, x0=anchor==='middle'?x-w/2:anchor==='end'?x-w:x;
- const g=document.createElementNS(NS,'g'); g.innerHTML=c.html; const s=g.firstElementChild;
- s.removeAttribute('style'); s.setAttribute('x',x0); s.setAttribute('y',y+c.vb[1]/1000*size); s.setAttribute('width',w); s.setAttribute('height',h);
- s.style.color=color||'var(--ink)'; s.style.overflow='visible';
- parent.appendChild(s); return s;
-}
+const $=id=>document.getElementById(id);
+const dl=rows=>rows.map(([a,b])=>`<dt>${md(a)}</dt><dd>${b}</dd>`).join('');
 
 /* ---------- colour (CIELAB) ---------- */
 const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
@@ -392,129 +321,113 @@ function lab2rgb([Lb,a,b]){const fy=(Lb+16)/116,fx=a/500+fy,fz=fy-b/200;
 const css=([r,g,b])=>`rgb(${r},${g},${b})`;
 const dE=(p,q)=>{const A=rgb2lab(p.map(v=>v/255)),B=rgb2lab(q.map(v=>v/255));return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]);};
 const mixer=(h1,h2)=>{const A=rgb2lab(hex2rgb(h1)),B=rgb2lab(hex2rgb(h2));return u=>lab2rgb(A.map((v,i)=>v+(B[i]-v)*u));};
-const fluid=mixer('#2B2A80','#F4CF6A');   // u=0 liquid-like (dense), u=1 gas-like
+let fluid=mixer('#2b2a80','#f4cf6a');
+function readTokens(){ const a=LAB.token('--fill-liq'), b=LAB.token('--fill-gas'); if(/^#[0-9a-f]{6}$/i.test(a)&&/^#[0-9a-f]{6}$/i.test(b)) fluid=mixer(a,b); }
 
-/* ---------- schematic phase diagram ---------- */
-const TP=[70,240], CP=[300,80], CTRL=[232,226];
+/* ======================================================================
+   The two roads (schematic)
+   ====================================================================== */
+const TP=[80,236], CP=[310,80], CTRL=[242,222];
 const bez=s=>[(1-s)*(1-s)*TP[0]+2*(1-s)*s*CTRL[0]+s*s*CP[0],(1-s)*(1-s)*TP[1]+2*(1-s)*s*CTRL[1]+s*s*CP[1]];
-const P1=190, LX=125, GX=368, TOPY=42;
+const P1=188, LX=135, GX=376, TOPY=40;
 let lo=0,hi=1;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(bez(m)[1]>P1)lo=m;else hi=m;}
-const XC=bez(lo)[0];
-const A_L=0.42,A_G=0.58;
-let road='B', prog=0.55;
+const XC=bez(lo)[0], A_L=0.42, A_G=0.58;
+const LB=[P1-TOPY, GX-LX, P1-TOPY], LBT=LB[0]+LB[1]+LB[2];
+const sB=(leg,d)=>(LB.slice(0,leg).reduce((a,b)=>a+b,0)+d)/LBT;
+const STOPS_B=[{s:sB(0,P1-CP[1]),tex:'P_\\mathrm{c}',k:'stopPc1'},{s:sB(1,CP[0]-LX),tex:'T_\\mathrm{c}',k:'stopTc'},{s:sB(2,CP[1]-TOPY),tex:'P_\\mathrm{c}',k:'stopPc2'}];
+const STOPS_A=[{s:A_L,tex:'\\mathrm{O}',k:'stopO'},{s:A_G,tex:'\\mathrm{D}',k:'stopD'}];
+let road='B', prog=0;
 function roadPoint(p){
- if(road==='A'){
-  if(p<A_L) return [LX+(XC-LX)*p/A_L,P1];
-  if(p<=A_G) return [XC,P1];
-  return [XC+(GX-XC)*(p-A_G)/(1-A_G),P1];
- }
- const l1=P1-TOPY,l2=GX-LX,l3=P1-TOPY,tot=l1+l2+l3; let d=p*tot;
- if(d<l1) return [LX,P1-d]; d-=l1;
- if(d<l2) return [LX+d,TOPY]; d-=l2;
- return [GX,TOPY+d];
+ if(road==='A'){ if(p<A_L) return [LX+(XC-LX)*p/A_L,P1]; if(p<=A_G) return [XC,P1]; return [XC+(GX-XC)*(p-A_G)/(1-A_G),P1]; }
+ let d=p*LBT; if(d<LB[0]) return [LX,P1-d]; d-=LB[0]; if(d<LB[1]) return [LX+d,TOPY]; d-=LB[1]; return [GX,TOPY+d];
 }
 const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
 function fluidState(p){
- if(road==='A'){
-  if(p<A_L) return {kind:'liq',u:0.08*p/A_L};
-  if(p<=A_G) return {kind:'boil',uL:0.08,uG:0.9,f:1-(p-A_L)/(A_G-A_L)};
-  return {kind:'gas',u:0.9+0.1*(p-A_G)/(1-A_G)};
- }
+ if(road==='A'){ if(p<A_L) return {kind:'liq',u:0.08*p/A_L}; if(p<=A_G) return {kind:'boil',uL:0.08,uG:0.9,f:1-(p-A_L)/(A_G-A_L)}; return {kind:'gas',u:0.9+0.1*(p-A_G)/(1-A_G)}; }
  return {kind:'one',u:smooth((p-0.12)/0.88)};
 }
-let ptDyn=null;
-function drawPT(){
- const svg=document.getElementById('pt'); svg.innerHTML='';
- const ax={stroke:'var(--muted)','stroke-width':1.4,fill:'none'};
- el('line',{x1:30,y1:292,x2:392,y2:292,...ax},svg); el('line',{x1:30,y1:292,x2:30,y2:12,...ax},svg);
- el('path',{d:'M386,288 L394,292 L386,296',...ax},svg); el('path',{d:'M26,18 L30,10 L34,18',...ax},svg);
- svgTex(svg,384,308,'T',15,'middle'); svgTex(svg,15,22,'P',15,'middle');
- el('line',{x1:CP[0],y1:CP[1],x2:CP[0],y2:292,stroke:'var(--line)','stroke-dasharray':'3 4','stroke-width':1.2},svg);
- el('line',{x1:30,y1:CP[1],x2:CP[0],y2:CP[1],stroke:'var(--line)','stroke-dasharray':'3 4','stroke-width':1.2},svg);
- svgTex(svg,CP[0],308,'T_\\mathrm{c}',13,'middle','var(--muted)'); svgTex(svg,16,CP[1]+4,'P_\\mathrm{c}',13,'middle','var(--muted)');
- const pl={stroke:'var(--ink)','stroke-width':2.2,fill:'none'};
- el('path',{d:`M${TP[0]},${TP[1]} Q${CTRL[0]},${CTRL[1]} ${CP[0]},${CP[1]}`,...pl},svg);
- el('path',{d:`M${TP[0]},${TP[1]} L96,16`,...pl},svg);
- el('path',{d:`M36,286 Q56,270 ${TP[0]},${TP[1]}`,...pl},svg);
- const rn=(x,y,s)=>el('text',{x,y,class:'svgmuted','font-size':13,'text-anchor':'middle'},svg,s);
- const nm=L==='eu'?['solidoa','likidoa','gasa','fluido gainkritikoa']:['solid','liquid','gas','supercritical fluid'];
- rn(54,140,nm[0]); rn(190,120,nm[1]); rn(250,268,nm[2]); rn(350,30,nm[3]);
- el('path',{d:`M${LX},${P1} L${GX},${P1}`,stroke:'var(--warn)','stroke-width':road==='A'?3:1.5,'stroke-dasharray':road==='A'?'':'5 5',fill:'none',opacity:road==='A'?1:.55},svg);
- el('path',{d:`M${LX},${P1} L${LX},${TOPY} L${GX},${TOPY} L${GX},${P1}`,stroke:'var(--accent)','stroke-width':road==='B'?3:1.5,'stroke-dasharray':road==='B'?'':'5 5',fill:'none',opacity:road==='B'?1:.55},svg);
- svgTex(svg,(LX+XC)/2,P1+19,'\\mathrm{A}',13,'middle','var(--warn)');
- svgTex(svg,(LX+GX)/2,TOPY-8,'\\mathrm{B}',13,'middle','var(--accent)');
- el('circle',{cx:CP[0],cy:CP[1],r:5,fill:'var(--ink)'},svg);
- svgTex(svg,CP[0]+9,CP[1]+17,'\\mathrm{C}',15,'start');
- [[LX,fluid(0)],[GX,fluid(1)]].forEach(([x,c])=>el('circle',{cx:x,cy:P1,r:7,fill:css(c),stroke:'var(--ink)','stroke-width':1.2},svg));
- svgTex(svg,LX-12,P1+5,'1',13,'end'); svgTex(svg,GX+12,P1+5,'2',13,'start');
- ptDyn=el('circle',{r:8,fill:'none',stroke:'var(--ink)','stroke-width':2.4},svg);
- renderRoad(true);
+function segRoad(p){ if(road==='A') return p<A_L?'var(--liq)':p<=A_G?'var(--mix)':'var(--gas)'; const [x,y]=roadPoint(p); return (y<CP[1]&&x>CP[0])?'var(--sc)':(x<CP[0]?'var(--liq)':'var(--gas)'); }
+let ptBase='';
+function drawPTbase(){
+ const T=(x,y,s,o)=>tl(x,y,s,o);
+ let s='';
+ s+=`<line class="ax" x1="40" y1="282" x2="405" y2="282"/><line class="ax" x1="40" y1="282" x2="40" y2="12"/>`;
+ s+=`<path d="M399,278 L407,282 L399,286" class="ax" fill="none"/><path d="M36,18 L40,10 L44,18" class="ax" fill="none"/>`;
+ s+=T(404,298,'T',{size:15,anchor:'end'})+T(28,20,'P',{size:15,anchor:'end'});
+ s+=`<line x1="${CP[0]}" y1="${CP[1]}" x2="${CP[0]}" y2="282" stroke="var(--faint)" stroke-dasharray="3 4"/><line x1="40" y1="${CP[1]}" x2="${CP[0]}" y2="${CP[1]}" stroke="var(--faint)" stroke-dasharray="3 4"/>`;
+ s+=T(CP[0],298,'T_\\mathrm{c}',{size:13,anchor:'middle',color:'var(--muted)'})+T(34,CP[1]+4,'P_\\mathrm{c}',{size:13,anchor:'end',color:'var(--muted)'});
+ s+=`<path d="M${TP[0]},${TP[1]} Q${CTRL[0]},${CTRL[1]} ${CP[0]},${CP[1]}" stroke="var(--ink)" stroke-width="2.2" fill="none"/>`;
+ s+=`<path d="M${TP[0]},${TP[1]} L106,16" stroke="var(--ink)" stroke-width="2.2" fill="none"/><path d="M46,276 Q66,262 ${TP[0]},${TP[1]}" stroke="var(--ink)" stroke-width="2.2" fill="none"/>`;
+ const nm=L==='eu'?['solidoa','likidoa','gasa','fluido superkritikoa']:['solid','liquid','gas','supercritical fluid'];
+ s+=word(62,140,nm[0],{anchor:'middle'})+word(200,118,nm[1],{anchor:'middle'})+word(262,262,nm[2],{anchor:'middle'})+word(362,26,nm[3],{anchor:'middle'});
+ const on=k=>road===k;
+ s+=`<path d="M${LX},${P1} L${GX},${P1}" stroke="var(--road-a)" stroke-width="${on('A')?3:1.5}" ${on('A')?'':'stroke-dasharray="5 5" opacity=".55"'} fill="none"/>`;
+ s+=`<path d="M${LX},${P1} L${LX},${TOPY} L${GX},${TOPY} L${GX},${P1}" stroke="var(--road-b)" stroke-width="${on('B')?3:1.5}" ${on('B')?'':'stroke-dasharray="5 5" opacity=".55"'} fill="none"/>`;
+ s+=T((LX+XC)/2,P1+19,'\\mathrm{A}',{size:13.5,anchor:'middle',color:'var(--road-a)'})+T((LX+GX)/2,TOPY-8,'\\mathrm{B}',{size:13.5,anchor:'middle',color:'var(--road-b)'});
+ s+=`<circle cx="${CP[0]}" cy="${CP[1]}" r="5" fill="var(--crit)"/>`+T(CP[0]+9,CP[1]+17,'\\mathrm{C}',{size:15});
+ s+=`<circle cx="${LX}" cy="${P1}" r="7" fill="${css(fluid(0))}" stroke="var(--ink)" stroke-width="1.2"/><circle cx="${GX}" cy="${P1}" r="7" fill="${css(fluid(1))}" stroke="var(--ink)" stroke-width="1.2"/>`;
+ s+=T(LX-12,P1+5,'1',{size:13.5,anchor:'end'})+T(GX+12,P1+5,'2',{size:13.5});
+ ptBase=s;
 }
-let lastState='';
-function renderRoad(force){
- const [x,y]=roadPoint(prog); ptDyn.setAttribute('cx',x); ptDyn.setAttribute('cy',y);
- const st=fluidState(prog);
- const c=document.getElementById('cell'); c.innerHTML='';
- el('rect',{x:14,y:8,width:92,height:174,rx:6,fill:'none',stroke:'var(--ink)','stroke-width':2.5},c);
- const inner={x:17,y:11,w:86,h:168};
- if(st.kind==='boil'){
-  const hl=inner.h*(0.08+0.84*st.f), yM=inner.y+inner.h-hl;
-  el('rect',{x:inner.x,y:inner.y,width:inner.w,height:inner.h-hl,fill:css(fluid(st.uG))},c);
-  el('rect',{x:inner.x,y:yM,width:inner.w,height:hl,fill:css(fluid(st.uL))},c);
-  el('path',{d:`M${inner.x},${yM-5} Q${inner.x+inner.w/2},${yM+7} ${inner.x+inner.w},${yM-5}`,stroke:'var(--ink)','stroke-width':2,fill:css(fluid(st.uL))},c);
-  for(let i=0;i<7;i++){const bx=inner.x+10+((i*37)%70),by=yM+12+((i*53)%Math.max(8,hl-18));if(by<inner.y+inner.h-4)el('circle',{cx:bx,cy:by,r:2.5+(i%3),fill:'none',stroke:css(fluid(st.uG)),'stroke-width':1.4},c);}
- } else el('rect',{x:inner.x,y:inner.y,width:inner.w,height:inner.h,fill:css(fluid(st.u))},c);
- const r=document.getElementById('rho'); r.innerHTML='';
- const X0=30,X1=212,Y0=160,Y1=14, px=p=>X0+(X1-X0)*p, py=v=>Y0-(Y0-Y1)*v;
- el('line',{x1:X0,y1:Y0,x2:X1,y2:Y0,stroke:'var(--muted)'},r); el('line',{x1:X0,y1:Y0,x2:X0,y2:Y1-4,stroke:'var(--muted)'},r);
- svgTex(r,X0-6,Y1+5,'\\rho',14,'end','var(--muted)');
- el('text',{x:(X0+X1)/2,y:Y0+22,class:'svgmuted','font-size':12,'text-anchor':'middle'},r,t('along'));
- const col=road==='A'?'var(--warn)':'var(--accent)';
+const cRho=new LAB.Chart('cRho',{aspect:0.85,minH:170,maxH:240,m:{l:34,r:8,t:22,b:30}});
+let rhoBase='';
+function drawRhoBase(){
+ const c=cRho.layout().dom(0,1,0,1.05);
+ let s=c.frame('', '\\rho',{xt:[],yt:[],yTop:true});
+ s+=word((c.x0+c.x1)/2,c.y0+20,t('along'),{anchor:'middle'});
+ const col=road==='A'?'var(--road-a)':'var(--road-b)';
  if(road==='A'){
-  el('rect',{x:px(A_L),y:py(0.92),width:px(A_G)-px(A_L),height:py(0.1)-py(0.92),fill:'var(--soft)'},r);
-  const seg=(a,b)=>{let s='';for(let i=0;i<=20;i++){const p=a+(b-a)*i/20;s+=(i?'L':'M')+px(p)+','+py(1-fluidState(p).u);}return s;};
-  el('path',{d:seg(0,A_L-1e-6)+`L${px(A_G)},${py(0.92)}`,stroke:col,'stroke-width':2.5,fill:'none'},r);
-  el('path',{d:`M${px(A_L)},${py(0.1)}`+seg(A_G+1e-6,1).replace(/^M/,'L'),stroke:col,'stroke-width':2.5,fill:'none'},r);
-  if(st.kind==='boil')[0.92,0.1].forEach(v=>el('circle',{cx:px(prog),cy:py(v),r:5,fill:col},r));
-  else el('circle',{cx:px(prog),cy:py(1-st.u),r:5,fill:col},r);
- } else {
-  let d='';for(let i=0;i<=60;i++){const p=i/60;d+=(i?'L':'M')+px(p)+','+py(1-fluidState(p).u);}
-  el('path',{d,stroke:col,'stroke-width':2.5,fill:'none'},r);
-  el('circle',{cx:px(prog),cy:py(1-st.u),r:5,fill:col},r);
- }
- const key={liq:'stLiq',boil:'stBoil',gas:'stGas',one:'stOne'}[st.kind];
- if(force||key+L!==lastState){lastState=key+L;setTex(document.getElementById('state'),t(key));}
+  s+=`<rect x="${c.sx(A_L)}" y="${c.sy(0.92)}" width="${c.sx(A_G)-c.sx(A_L)}" height="${c.sy(0.1)-c.sy(0.92)}" fill="var(--accent-soft)"/>`;
+  const pts=(a,b)=>Array.from({length:21},(_,i)=>{const p=a+(b-a)*i/20;return [p,1-fluidState(p).u];});
+  s+=`<path d="${c.path([...pts(0,A_L-1e-6),[A_G,0.92]])}" stroke="${col}" stroke-width="2.4" fill="none"/>`;
+  s+=`<path d="${c.path([[A_L,0.1],...pts(A_G+1e-6,1)])}" stroke="${col}" stroke-width="2.4" fill="none"/>`;
+ } else s+=`<path d="${c.path(Array.from({length:61},(_,i)=>[i/60,1-fluidState(i/60).u]))}" stroke="${col}" stroke-width="2.4" fill="none"/>`;
+ for(const m of (road==='A'?STOPS_A:STOPS_B)) s+=`<line x1="${c.sx(m.s)}" x2="${c.sx(m.s)}" y1="${c.y1}" y2="${c.y0}" stroke="var(--faint)" stroke-dasharray="2 3"/>`+tl(c.sx(m.s),c.y1-5,m.tex,{size:11,anchor:'middle',color:'var(--muted)'});
+ rhoBase=s;
 }
-const progEl=document.getElementById('prog');
-progEl.addEventListener('input',()=>{prog=progEl.value/1000;renderRoad();});
-function setRoad(k){road=k;document.getElementById('road-a').setAttribute('aria-pressed',k==='A');document.getElementById('road-b').setAttribute('aria-pressed',k==='B');drawPT();}
-document.getElementById('road-a').addEventListener('click',()=>setRoad('A'));
-document.getElementById('road-b').addEventListener('click',()=>setRoad('B'));
-let anim=null;
-document.getElementById('play').addEventListener('click',()=>{
- if(anim)cancelAnimationFrame(anim); let t0=null; const dur=7000;
- const step=now=>{if(t0===null)t0=now;prog=Math.min(1,Math.max(0,(now-t0)/dur));progEl.value=prog*1000;renderRoad();anim=prog<1?requestAnimationFrame(step):null;};
- anim=requestAnimationFrame(step);
-});
+function renderRoad(){
+ const [x,y]=roadPoint(prog), st=fluidState(prog);
+ $('pt').innerHTML=ptBase+`<circle cx="${x}" cy="${y}" r="8.5" fill="none" stroke="var(--ink)" stroke-width="2.4"/>`;
+ let c=`<rect x="14" y="8" width="92" height="174" rx="6" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+ const I={x:17,y:11,w:86,h:168};
+ if(st.kind==='boil'){
+  const hl=I.h*(0.08+0.84*st.f), yM=I.y+I.h-hl;
+  c+=`<rect x="${I.x}" y="${I.y}" width="${I.w}" height="${I.h-hl}" fill="${css(fluid(st.uG))}"/><rect x="${I.x}" y="${yM}" width="${I.w}" height="${hl}" fill="${css(fluid(st.uL))}"/>`;
+  c+=`<path d="M${I.x},${yM-5} Q${I.x+I.w/2},${yM+7} ${I.x+I.w},${yM-5}" stroke="var(--ink)" stroke-width="2" fill="${css(fluid(st.uL))}"/>`;
+  for(let i=0;i<7;i++){const bx=I.x+10+((i*37)%70),by=yM+12+((i*53)%Math.max(8,hl-18));if(by<I.y+I.h-4)c+=`<circle cx="${bx}" cy="${by}" r="${2.5+(i%3)}" fill="none" stroke="${css(fluid(st.uG))}" stroke-width="1.4"/>`;}
+ } else c+=`<rect x="${I.x}" y="${I.y}" width="${I.w}" height="${I.h}" fill="${css(fluid(st.u))}"/>`;
+ $('cell').innerHTML=c;
+ const C=cRho, dot=road==='A'?'var(--road-a)':'var(--road-b)';
+ const d=(st.kind==='boil'?[0.92,0.1]:[1-st.u]).map(v=>`<circle cx="${C.sx(prog)}" cy="${C.sy(v)}" r="5" fill="${dot}"/>`).join('');
+ $('cRho').innerHTML=rhoBase+d;
+ const name={liq:'stLiq',boil:'stBoil',gas:'stGas',one:'stOne'}[st.kind];
+ const html=dl([[t('rdState'),t(name)],[t('rdPhases'),mx(st.kind==='boil'?'2':'1')],[t('rdMen'),st.kind==='boil'?t('yes'):t('no')]]);
+ if($('roadRead').dataset.k!==html){$('roadRead').innerHTML=html;$('roadRead').dataset.k=html;}
+}
+const trRoads=new LAB.Transport('trRoads',{rate:1/14,
+ seg:p=>segRoad(p), label:()=>road==='A'?t('labA'):t('labB'),
+ onMove:p=>{prog=p;renderRoad();}, endTxt:()=>road==='A'?t('endA'):t('endB')});
+function roadStops(){ return (road==='A'?STOPS_A:STOPS_B).map(m=>({s:m.s,tex:m.tex,txt:()=>t(m.k)})); }
+function setRoad(k){ road=k; $('road-a').setAttribute('aria-pressed',k==='A'); $('road-b').setAttribute('aria-pressed',k==='B'); drawPTbase(); drawRhoBase(); trRoads.setPath({stops:roadStops(),segKey:k}); }
+$('road-a').addEventListener('click',()=>setRoad('A'));
+$('road-b').addEventListener('click',()=>setRoad('B'));
 
-/* ---------- 1. stripe ---------- */
+/* ======================================================================
+   1. stripe
+   ====================================================================== */
 let N=80, pos=30, cmode='nb';
-const stripe=document.getElementById('stripe'), posEl=document.getElementById('pos'), nEl=document.getElementById('npatch');
+const stripe=$('stripe'), posEl=$('pos'), nEl=$('npatch');
 const pc=i=>fluid(N===1?0:i/(N-1));
-function renderStripe(){
- if(stripe.children.length!==N){stripe.innerHTML='';for(let i=0;i<N;i++){const d=document.createElement('div');d.style.background=css(pc(i));stripe.appendChild(d);}}
+function renderStripe(force){
+ if(force||stripe.children.length!==N){stripe.innerHTML='';for(let i=0;i<N;i++){const d=document.createElement('div');d.style.background=css(pc(i));stripe.appendChild(d);}}
  [...stripe.children].forEach((d,i)=>{d.className='';if(cmode==='nb'&&(i===pos||i===pos+1))d.className='sel '+(i===pos?'l':'r');if(cmode==='ends'&&(i===0||i===N-1))d.className='sel l r';});
- const a=cmode==='nb'?pos:0, b=cmode==='nb'?pos+1:N-1;
- const ca=pc(a), cb=pc(b);
- document.getElementById('cmpL').style.background=css(ca);
- document.getElementById('cmpR').style.background=css(cb);
- setTex(document.getElementById('cmpLl'),`${t('patch')} \\(${a+1}\\)`);
- setTex(document.getElementById('cmpRl'),`${t('patch')} \\(${b+1}\\)`);
+ const a=cmode==='nb'?pos:0, b=cmode==='nb'?pos+1:N-1, ca=pc(a), cb=pc(b);
+ $('cmpL').style.background=css(ca); $('cmpR').style.background=css(cb);
+ $('cmpLl').innerHTML=`${t('patch')} ${mx(String(a+1))}`; $('cmpRl').innerHTML=`${t('patch')} ${mx(String(b+1))}`;
  const e=dE(ca,cb), eEnds=dE(pc(0),pc(N-1)), vis=e>2.3;
- setTex(document.getElementById('stripeRead'),t('dE')(num(e,1),num(eEnds,0),`<span class="verdict ${vis?'no':'ok'}">${vis?t('seen'):t('unseen')}</span>`));
- setTex(document.getElementById('nval'),`\\(${N}\\)`);
- document.getElementById('cm-nb').setAttribute('aria-pressed',cmode==='nb');
- document.getElementById('cm-ends').setAttribute('aria-pressed',cmode==='ends');
+ $('stripeRead').innerHTML=dl([[t('rdPair'),mx(num(e,1))],[t('rdEnds'),mx(num(eEnds,0))],[t('rdJnd'),mx('\\Delta E\\approx '+num(2.3,1))],[t('rdSeen'),`<span class="pill" style="background:${vis?'var(--unst)':'var(--sc)'}">${vis?t('seen'):t('unseen')}</span>`]]);
+ $('nval').innerHTML=mx(String(N)); $('posv').innerHTML=mx(`${a+1}\\text{–}${b+1}`);
+ $('cm-nb').setAttribute('aria-pressed',cmode==='nb'); $('cm-ends').setAttribute('aria-pressed',cmode==='ends');
 }
 posEl.addEventListener('input',()=>{pos=+posEl.value;cmode='nb';renderStripe();});
 nEl.addEventListener('input',()=>{const f=pos/Math.max(1,N-2);N=+nEl.value;posEl.max=N-2;pos=Math.round(f*(N-2));posEl.value=pos;renderStripe();});
@@ -523,10 +436,12 @@ let dragging=false;
 stripe.addEventListener('pointerdown',e=>{dragging=true;stripe.setPointerCapture(e.pointerId);stripePick(e);});
 stripe.addEventListener('pointermove',e=>{if(dragging)stripePick(e);});
 stripe.addEventListener('pointerup',()=>dragging=false);
-document.getElementById('cm-nb').addEventListener('click',()=>{cmode='nb';renderStripe();});
-document.getElementById('cm-ends').addEventListener('click',()=>{cmode='ends';renderStripe();});
+$('cm-nb').addEventListener('click',()=>{cmode='nb';renderStripe();});
+$('cm-ends').addEventListener('click',()=>{cmode='ends';renderStripe();});
 
-/* ---------- 2. pigeons: route ---------- */
+/* ======================================================================
+   2. pigeons
+   ====================================================================== */
 const WP=[
  ['Bilbao','Bilbo',43.263,-2.935],['Paris','Paris',48.857,2.352],['Berlin','Berlin',52.520,13.405],['Warsaw','Varsovia',52.230,21.012],
  ['Moscow','Moskua',55.756,37.617],['Kazan','Kazan',55.796,49.106],['Yekaterinburg','Jekaterinburg',56.838,60.605],['Omsk','Omsk',54.989,73.369],
@@ -541,16 +456,13 @@ const ang=(a,b)=>Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])
 const slerp=(a,b,f)=>{const w=ang(a,b);if(w<1e-9)return a;const s1=Math.sin((1-f)*w)/Math.sin(w),s2=Math.sin(f*w)/Math.sin(w);return a.map((x,i)=>s1*x+s2*b[i]);};
 const V=WP.map(w=>vec(w[2],w[3]));
 const segLen=V.slice(1).map((v,i)=>ang(V[i],v)*RE);
-const TOTAL=segLen.reduce((a,b)=>a+b,0);
-const SHORT=ang(V[0],V[V.length-1])*RE;
+const TOTAL=segLen.reduce((a,b)=>a+b,0), SHORT=ang(V[0],V[V.length-1])*RE;
 function pointAt(d){let i=0;while(i<segLen.length-1&&d>segLen[i]){d-=segLen[i];i++;}return slerp(V[i],V[i+1],Math.min(1,d/segLen[i]));}
 const birds=[];
 for(let d=0;d<TOTAL-150;d+=1000) birds.push({d,v:pointAt(d)});
 birds.push({d:TOTAL,v:V[V.length-1]});
 birds.forEach(b=>{let best=0,bd=1e9;V.forEach((v,i)=>{const a=ang(v,b.v);if(a<bd){bd=a;best=i;}});b.near=best;b.s=b.d/TOTAL;});
 const nearName=b=>WP[b.near][L==='eu'?1:0];
-
-/* ---------- 2. pigeons: drawing ---------- */
 const bodyMix=mixer('#8E98AA','#A65B2C'), wingMix=mixer('#7B8597','#7A3F1C'), bellyMix=mixer('#B9C0CC','#E9C9A3');
 const beakMix=mixer('#3B3B3F','#D9A93A'), legMix=mixer('#C8463C','#D8B640'), eyeMix=mixer('#E8822A','#3A2A22');
 let gid=0;
@@ -562,8 +474,7 @@ function pigeonSVG(s){
  g+=`<polygon points="${36-Lt+5},${58-w*0.95} ${36-Lt},${58-w} ${36-Lt},${66+w} ${36-Lt+5},${66+w*0.95}" fill="#1d1d22" opacity="${(1-s)*0.85}"/>`;
  const leg=css(legMix(s)), ll2=8+8*s;
  g+=`<path d="M60,76 L58,${84+ll2} M58,${84+ll2} l-6,1 M58,${84+ll2} l5,1 M69,76 L71,${84+ll2} M71,${84+ll2} l-5,1 M71,${84+ll2} l6,1" stroke="${leg}" stroke-width="3" stroke-linecap="round" fill="none"/>`;
- g+=`<ellipse cx="62" cy="64" rx="30" ry="17" fill="${body}"/>`;
- g+=`<ellipse cx="70" cy="71" rx="19" ry="8" fill="${belly}" opacity=".7"/>`;
+ g+=`<ellipse cx="62" cy="64" rx="30" ry="17" fill="${body}"/><ellipse cx="70" cy="71" rx="19" ry="8" fill="${belly}" opacity=".7"/>`;
  g+=`<ellipse cx="56" cy="60" rx="25" ry="11" transform="rotate(-8 56 60)" fill="${wing}"/>`;
  g+=`<path d="M45,55 L49,69 M53,53 L57,68" stroke="#141418" stroke-width="3.4" stroke-linecap="round" opacity="${1-s}"/>`;
  [[42,58],[50,56],[58,55],[46,64],[54,63],[62,61],[66,56]].forEach(([x,y])=>{g+=`<circle cx="${x}" cy="${y}" r="2.1" fill="#2a160a" opacity="${s}"/>`;});
@@ -571,103 +482,92 @@ function pigeonSVG(s){
  g+=`<defs><linearGradient id="ir${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E9A6A"/><stop offset="1" stop-color="#8B3D93"/></linearGradient></defs>`;
  g+=`<polygon points="75,52 83,37 94,39 90,58" fill="url(#ir${gid})" opacity="${(1-s)*0.85}"/>`;
  if(cr>0.03) g+=`<path d="M82,26 L${84-3*cr},${25-14*cr} L88,23 L92,${22-11*cr} L95,25 Z" fill="${wing}"/>`;
- g+=`<circle cx="90" cy="31" r="10" fill="${body}"/>`;
- g+=`<polygon points="98,28 ${98+Lb},31 98,34.5" fill="${css(beakMix(s))}"/>`;
+ g+=`<circle cx="90" cy="31" r="10" fill="${body}"/><polygon points="98,28 ${98+Lb},31 98,34.5" fill="${css(beakMix(s))}"/>`;
  g+=`<ellipse cx="99" cy="28.4" rx="2.6" ry="1.7" fill="#F2F0EA" opacity="${1-s}"/>`;
- g+=`<circle cx="92" cy="29" r="2.8" fill="${css(eyeMix(s))}"/><circle cx="92.4" cy="29" r="1.2" fill="#0d0d10"/>`;
- g+='</g>';
+ g+=`<circle cx="92" cy="29" r="2.8" fill="${css(eyeMix(s))}"/><circle cx="92.4" cy="29" r="1.2" fill="#0d0d10"/></g>`;
  return `<svg class="fig" viewBox="0 0 140 112" role="img" aria-label="pigeon"><ellipse cx="64" cy="104" rx="34" ry="3.2" fill="var(--line)"/>${g}</svg>`;
 }
-
-/* ---------- 2. pigeons: map ---------- */
 let pgi=6, pmode='nb';
 function drawMap(){
- const m=document.getElementById('map'); m.innerHTML='';
  const LO0=-85,LO1=295,LA0=30,LA1=72, X=lo=>14+(lo-LO0)/(LO1-LO0)*732, Y=la=>20+(LA1-la)/(LA1-LA0)*200;
- for(let lo=-60;lo<=270;lo+=30) el('line',{x1:X(lo),y1:Y(LA1),x2:X(lo),y2:Y(LA0),stroke:'var(--line)','stroke-width':1},m);
- for(let la=40;la<=70;la+=10){el('line',{x1:X(LO0),y1:Y(la),x2:X(LO1),y2:Y(la),stroke:'var(--line)','stroke-width':1},m);
-  svgTex(m,X(LO0)+2,Y(la)-3,`${la}^\\circ`,10,'start','var(--muted)');}
- let pts=[],prev=null;
- const unwrap=lo=>{if(prev==null){prev=lo;return lo;}while(lo-prev>180)lo-=360;while(lo-prev<-180)lo+=360;prev=lo;return lo;};
- for(let i=0;i<V.length-1;i++)for(let j=0;j<=16;j++){const [la,lo]=ll(slerp(V[i],V[i+1],j/16));pts.push([X(unwrap(lo)),Y(la)]);}
- el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:'var(--muted)','stroke-width':2},m);
- let sp=[];prev=null;for(let j=0;j<=30;j++){const [la,lo]=ll(slerp(V[0],V[V.length-1],j/30));sp.push([X(unwrap(lo)),Y(la)]);}
- el('polyline',{points:sp.map(p=>p.join(',')).join(' '),fill:'none',stroke:'var(--warn)','stroke-width':2,'stroke-dasharray':'6 5'},m);
- prev=null;
- birds.forEach(b=>{const [la,lo]=ll(b.v);b.mx=X(unwrap(lo));b.my=Y(la);});
+ let s='';
+ for(let lo=-60;lo<=270;lo+=30) s+=`<line class="grid" x1="${X(lo)}" y1="${Y(LA1)}" x2="${X(lo)}" y2="${Y(LA0)}"/>`;
+ for(let la=40;la<=70;la+=10) s+=`<line class="grid" x1="${X(LO0)}" y1="${Y(la)}" x2="${X(LO1)}" y2="${Y(la)}"/>`+tl(X(LO0)+2,Y(la)-3,`${la}^\\circ`,{size:10.5,color:'var(--faint)'});
+ let prev=null; const unwrap=lo=>{if(prev==null){prev=lo;return lo;}while(lo-prev>180)lo-=360;while(lo-prev<-180)lo+=360;prev=lo;return lo;};
+ const pts=[]; for(let i=0;i<V.length-1;i++)for(let j=0;j<=16;j++){const [la,lo]=ll(slerp(V[i],V[i+1],j/16));pts.push([X(unwrap(lo)),Y(la)]);}
+ s+=`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--muted)" stroke-width="2"/>`;
+ const sp=[]; prev=null; for(let j=0;j<=30;j++){const [la,lo]=ll(slerp(V[0],V[V.length-1],j/30));sp.push([X(unwrap(lo)),Y(la)]);}
+ s+=`<polyline points="${sp.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--road-a)" stroke-width="2" stroke-dasharray="6 5"/>`;
+ prev=null; birds.forEach(b=>{const [la,lo]=ll(b.v);b.mx=X(unwrap(lo));b.my=Y(la);});
  const selA=pmode==='nb'?pgi:0, selB=pmode==='nb'?pgi+1:birds.length-1;
- birds.forEach((b,i)=>{const on=i===selA||i===selB;
-  el('circle',{cx:b.mx,cy:b.my,r:on?8:5.5,fill:css(bodyMix(b.s)),stroke:on?'var(--ink)':'var(--panel)','stroke-width':on?2.5:1.2},m);});
- const lab=(x,y,s,anchor,dy)=>el('text',{x,y:y+(dy||-12),class:'svgtext','font-size':12,'font-weight':600,'text-anchor':anchor||'middle'},m,s);
- lab(birds[0].mx,birds[0].my,WP[0][L==='eu'?1:0],'middle',22);
- const nyE=birds[birds.length-1]; lab(nyE.mx,nyE.my,'New York','end',22);
- lab(sp[sp.length-1][0]+4,sp[sp.length-1][1],'New York','start',22);
- el('circle',{cx:sp[sp.length-1][0],cy:sp[sp.length-1][1],r:5.5,fill:css(bodyMix(1)),stroke:'var(--panel)','stroke-width':1.2},m);
- [4,8,12,14,16,20].forEach(i=>{let lo=WP[i][3];if(lo<-20)lo+=360;el('text',{x:X(lo),y:Y(WP[i][2])-11,class:'svgmuted','font-size':11,'text-anchor':'middle'},m,WP[i][L==='eu'?1:0]);});
+ birds.forEach((b,i)=>{const on=i===selA||i===selB; s+=`<circle cx="${b.mx}" cy="${b.my}" r="${on?8:5.5}" fill="${css(bodyMix(b.s))}" stroke="${on?'var(--ink)':'var(--surface)'}" stroke-width="${on?2.5:1.2}"/>`;});
+ const ny=sp[sp.length-1], nyE=birds[birds.length-1];
+ s+=`<circle cx="${ny[0]}" cy="${ny[1]}" r="5.5" fill="${css(bodyMix(1))}" stroke="var(--surface)" stroke-width="1.2"/>`;
+ s+=word(birds[0].mx,birds[0].my+22,WP[0][L==='eu'?1:0],{anchor:'middle',weight:600,color:'var(--ink)'})+word(nyE.mx,nyE.my+22,'New York',{anchor:'end',weight:600,color:'var(--ink)'})+word(ny[0]+4,ny[1]+22,'New York',{weight:600,color:'var(--ink)'});
+ [4,8,12,14,16,20].forEach(i=>{let lo=WP[i][3];if(lo<-20)lo+=360;s+=word(X(lo),Y(WP[i][2])-11,WP[i][L==='eu'?1:0],{anchor:'middle',size:11});});
  const ly=242;
- el('line',{x1:20,y1:ly-4,x2:46,y2:ly-4,stroke:'var(--muted)','stroke-width':2},m);
- const t1=el('text',{x:52,y:ly,class:'svgtext','font-size':12},m,t('mapLand'));
- svgTex(m,52+t1.getComputedTextLength()+6,ly,`\\approx ${num(Math.round(TOTAL/100)*100)}\\un{km}`,12,'start');
- el('line',{x1:280,y1:ly-4,x2:306,y2:ly-4,stroke:'var(--warn)','stroke-width':2,'stroke-dasharray':'6 5'},m);
- const t2=el('text',{x:312,y:ly,class:'svgtext','font-size':12},m,t('mapSea'));
- svgTex(m,312+t2.getComputedTextLength()+6,ly,`\\approx ${num(Math.round(SHORT/100)*100)}\\un{km}`,12,'start');
- el('text',{x:746,y:14,class:'svgmuted','font-size':10.5,'text-anchor':'end'},m,t('mapNote'));
+ s+=`<line x1="20" y1="${ly-4}" x2="46" y2="${ly-4}" stroke="var(--muted)" stroke-width="2"/>`+word(52,ly,t('mapLand'))+tl(52+t('mapLand').length*5.6+8,ly,`\\approx ${num(Math.round(TOTAL/100)*100)}\\un{km}`,{size:12});
+ s+=`<line x1="300" y1="${ly-4}" x2="326" y2="${ly-4}" stroke="var(--road-a)" stroke-width="2" stroke-dasharray="6 5"/>`+word(332,ly,t('mapSea'))+tl(332+t('mapSea').length*5.6+8,ly,`\\approx ${num(Math.round(SHORT/100)*100)}\\un{km}`,{size:12});
+ s+=word(746,14,t('mapNote'),{anchor:'end',size:10.5,color:'var(--faint)'});
+ $('map').innerHTML=s;
 }
-const kmTex=d=>`\\(${num(Math.round(d))}\\un{km}\\)`;
-const birdLabel=b=>`${kmTex(b.d)} · ${nearName(b)}`;
-const pgEl=document.getElementById('pgpos'); pgEl.max=birds.length-2;
+const kmTex=d=>mx(`${num(Math.round(d))}\\un{km}`);
+const pgEl=$('pgpos'); pgEl.max=birds.length-2;
 function renderPigeons(){
  const a=pmode==='nb'?pgi:0, b=pmode==='nb'?pgi+1:birds.length-1;
- document.getElementById('pgL').innerHTML=pigeonSVG(birds[a].s);
- document.getElementById('pgR').innerHTML=pigeonSVG(birds[b].s);
- setTex(document.getElementById('pgLl'),birdLabel(birds[a]));
- setTex(document.getElementById('pgRl'),birdLabel(birds[b]));
- setTex(document.getElementById('pgRead'),t('pgRead')(num(Math.round(birds[b].d-birds[a].d)),num(Math.round(TOTAL/100)*100)));
- document.getElementById('pg-nb').setAttribute('aria-pressed',pmode==='nb');
- document.getElementById('pg-ends').setAttribute('aria-pressed',pmode==='ends');
+ $('pgL').innerHTML=pigeonSVG(birds[a].s); $('pgR').innerHTML=pigeonSVG(birds[b].s);
+ $('pgLl').innerHTML=`${kmTex(birds[a].d)} · ${nearName(birds[a])}`; $('pgRl').innerHTML=`${kmTex(birds[b].d)} · ${nearName(birds[b])}`;
+ $('pgRead').innerHTML=dl([[t('rdApart'),kmTex(birds[b].d-birds[a].d)],[t('rdRoute'),kmTex(Math.round(TOTAL/100)*100)]]);
+ $('pgposv').innerHTML=mx(`${a+1}\\text{–}${b+1}`);
+ $('pg-nb').setAttribute('aria-pressed',pmode==='nb'); $('pg-ends').setAttribute('aria-pressed',pmode==='ends');
  document.querySelectorAll('#flock button').forEach((btn,i)=>btn.classList.toggle('on',i===a||i===b));
  drawMap();
 }
 function renderFlock(){
- const f=document.getElementById('flock'); f.innerHTML='';
+ const f=$('flock'); f.innerHTML='';
  birds.forEach((b,i)=>{const btn=document.createElement('button');btn.type='button';
   btn.innerHTML=pigeonSVG(b.s)+`<span class="km">${kmTex(b.d)}</span><span>${nearName(b)}</span>`;
   btn.addEventListener('click',()=>{pmode='nb';pgi=Math.min(i,birds.length-2);pgEl.value=pgi;renderPigeons();});
   f.appendChild(btn);});
- tset(f);
  renderPigeons();
 }
 pgEl.addEventListener('input',()=>{pgi=+pgEl.value;pmode='nb';renderPigeons();});
-document.getElementById('pg-nb').addEventListener('click',()=>{pmode='nb';renderPigeons();});
-document.getElementById('pg-ends').addEventListener('click',()=>{pmode='ends';renderPigeons();});
+$('pg-nb').addEventListener('click',()=>{pmode='nb';renderPigeons();});
+$('pg-ends').addEventListener('click',()=>{pmode='ends';renderPigeons();});
 
-/* ---------- 3a. Aitor's frog: entropy produced in N steps ---------- */
+/* ======================================================================
+   3a. entropy produced in N steps
+   ====================================================================== */
 const T1=293.15,T2=373.15,Cw=4180;
 function sgenN(n){let s=Math.log(T2/T1);const d=(T2-T1)/n;for(let k=1;k<=n;k++)s-=d/(T1+k*d);return Cw*s;}
-const nsEl=document.getElementById('nsteps');
-const nOf=v=>Math.round(Math.pow(10,v/100));
+const nsEl=$('nsteps'), nOf=v=>Math.round(Math.pow(10,v/100));
 const numS=x=>x>=10?num(x,0):x>=1?num(x,1):num(x,2);
+const cSgen=new LAB.Chart('cSgen',{aspect:0.62,minH:220,maxH:320,m:{l:48,r:14,t:26,b:44},xlog:true,ylog:true});
+let sgenBase='';
+function drawSgenBase(){
+ const c=cSgen.layout().dom(1,1000,0.05,300);
+ let s=c.frame('N','S_\\mathrm{gen}\\ (\\mathrm{J/K})',{yTop:true,xt:[1,10,100,1000],yt:[0.1,1,10,100]});
+ const pts=[]; for(let i=0;i<=120;i++){const v=Math.max(1,Math.round(Math.pow(10,3*i/120)));pts.push([v,sgenN(v)]);}
+ s+=`<path d="${c.path(pts)}" stroke="var(--accent)" stroke-width="2.2" fill="none"/>`;
+ sgenBase=s;
+}
 function renderSgen(){
  const n=nOf(+nsEl.value), s=sgenN(n);
- setTex(document.getElementById('sgenRead'),t('sgen')(num(n),numS(s),num(Math.round(Cw*Math.log(T2/T1)))));
- const g=document.getElementById('sgen'); g.innerHTML='';
- const X0=46,X1=288,Y0=164,Y1=22, x=v=>X0+(X1-X0)*Math.log10(v)/3, y0=-1.2,y1=2.4, y=v=>Y0-(Y0-Y1)*(Math.log10(v)-y0)/(y1-y0);
- [0.1,1,10,100].forEach(v=>{el('line',{x1:X0,y1:y(v),x2:X1,y2:y(v),stroke:'var(--line)'},g);svgTex(g,X0-6,y(v)+4,num(v,v<1?1:0),11,'end','var(--muted)');});
- [1,10,100,1000].forEach(v=>{el('line',{x1:x(v),y1:Y0,x2:x(v),y2:Y1,stroke:'var(--line)'},g);svgTex(g,x(v),Y0+16,num(v),11,'middle','var(--muted)');});
- svgTex(g,(X0+X1)/2,Y0+36,'N',13,'middle','var(--muted)');
- svgTex(g,X0,Y1-8,'S_\\mathrm{gen}\\ (\\mathrm{J/K})',12,'start','var(--muted)');
- let d='';for(let i=0;i<=90;i++){const v=Math.max(1,Math.round(Math.pow(10,3*i/90)));d+=(i?'L':'M')+x(v)+','+y(sgenN(v));}
- el('path',{d,stroke:'var(--accent)','stroke-width':2.2,fill:'none'},g);
- el('circle',{cx:x(n),cy:y(s),r:5.5,fill:'var(--warn)',stroke:'var(--panel)','stroke-width':1.5},g);
+ $('nstepsv').innerHTML=mx(num(n));
+ $('sgenRead').innerHTML=dl([[t('rdSgen'),mx(`${numS(s)}\\un{J/K}`)],[t('rdDSw'),mx(`${num(Math.round(Cw*Math.log(T2/T1)))}\\un{J/K}`)]]);
+ $('cSgen').innerHTML=sgenBase+`<circle cx="${cSgen.sx(n)}" cy="${cSgen.sy(s)}" r="5.5" fill="var(--road-a)" stroke="var(--surface)" stroke-width="1.5"/>`;
 }
 nsEl.addEventListener('input',renderSgen);
 
-/* ---------- 3b. the frog in a sealed pot: real water (IAPWS-95, tools/water.py) ---------- */
+/* ======================================================================
+   3b. the frog in a sealed pot: real water (IAPWS-95, tools/water.py)
+   ====================================================================== */
 const W=__WATER__;
-let wroad='B', wprog=0.45;
+let wroad='B', wprog=0;
 const lerp=(a,b,f)=>a+(b-a)*f, lerpLog=(a,b,f)=>Math.exp(lerp(Math.log(a),Math.log(b),f));
 function interpRow(arr,i0,xx){xx=Math.min(40,Math.max(0,xx));const i=Math.min(Math.floor(xx),39),f=xx-i,a=arr[i0+i],b=arr[i0+i+1];return {T:lerp(a[0],b[0],f),P:lerpLog(a[1],b[1],f),rho:lerpLog(a[2],b[2],f)};}
 function wState(p){
+ p=Math.min(1,Math.max(0,p));
  if(wroad==='A'){
   if(p<0.4) return {k:'wA1',...interpRow(W.A,0,p/0.4*40)};
   if(p<=0.6) return {k:'wA2',T:W.sat[0],P:0.1,boil:true,f:1-(p-0.4)/0.2,rho:W.sat[1],rhoV:W.sat[2]};
@@ -675,111 +575,102 @@ function wState(p){
  }
  const leg=Math.min(3,Math.floor(p*4)); return {k:'wB'+(leg+1),leg,...interpRow(W.B,leg*41,(p*4-leg)*40)};
 }
+const satP=T=>{const c=W.satcurve;if(T<=c[0][0])return c[0][1];for(let i=1;i<c.length;i++)if(T<=c[i][0]){const a=c[i-1],b=c[i];return lerpLog(a[1],b[1],(T-a[0])/(b[0]-a[0]));}return Infinity;};
+function wPhase(st){ const Tc=W.crit[0],Pc=W.crit[1]; if(st.boil) return 'var(--mix)'; if(st.T>Tc&&st.P>Pc) return 'var(--sc)'; if(st.T>Tc) return 'var(--gas)'; return st.P>satP(st.T)?'var(--liq)':'var(--gas)'; }
 const uOf=r=>1-Math.min(1,Math.max(0,(Math.log10(r)-Math.log10(0.3))/(Math.log10(1000)-Math.log10(0.3))));
-let wDyn=null, lastW='';
-const WX=T=>56+T/420*326, WY=P=>{const lp=Math.log10(P*10);return 262-(lp+0.301)/2.903*240;};
-function drawW(){
- const s=document.getElementById('wpt'); s.innerHTML='';
- const ax={stroke:'var(--muted)','stroke-width':1.4,fill:'none'};
- el('line',{x1:56,y1:266,x2:392,y2:266,...ax},s); el('line',{x1:56,y1:266,x2:56,y2:14,...ax},s);
- [0,100,200,300,400].forEach(T=>{el('line',{x1:WX(T),y1:266,x2:WX(T),y2:271,...ax},s);svgTex(s,WX(T),285,num(T),11,'middle','var(--muted)');});
- [0.1,1,10].forEach(P=>{el('line',{x1:51,y1:WY(P),x2:56,y2:WY(P),...ax},s);svgTex(s,47,WY(P)+4,num(P*10),11,'end','var(--muted)');});
- svgTex(s,392,302,'T\\ ({}^{\\circ}\\mathrm{C})',12,'end');
- svgTex(s,6,11,'P\\ (\\mathrm{bar})',12,'start');
+const sTcB=0.25+0.25*(W.crit[0]-20)/380;
+const WSTOPS={A:[{s:0.4,tex:'\\mathrm{O}',k:'wstopO'},{s:0.6,tex:'\\mathrm{D}',k:'wstopD'}],
+ B:[{s:0.25,tex:'250\\un{bar}',k:'wstop1'},{s:sTcB,tex:'T_\\mathrm{c}',k:'wstopTc'},{s:0.75,tex:'1\\un{bar}',k:'wstop3'}]};
+const cW=new LAB.Chart('cW',{aspect:0.72,minH:250,maxH:360,m:{l:50,r:14,t:26,b:46},ylog:true});
+const cWrho=new LAB.Chart('cWrho',{aspect:0.85,minH:170,maxH:240,m:{l:40,r:8,t:24,b:30},ylog:true});
+let wBase='', wrBase='';
+function drawWBase(){
+ const c=cW.layout().dom(0,420,0.5,500), bar=P=>P*10;
+ let s=c.frame('T\\ ({}^{\\circ}\\mathrm{C})','P\\ (\\mathrm{bar})',{xt:[0,100,200,300,400],yt:[1,10,100],yTop:true});
  const C=W.crit;
- el('line',{x1:WX(C[0]),y1:WY(C[1]),x2:WX(C[0]),y2:266,stroke:'var(--line)','stroke-dasharray':'3 4'},s);
- el('line',{x1:56,y1:WY(C[1]),x2:WX(C[0]),y2:WY(C[1]),stroke:'var(--line)','stroke-dasharray':'3 4'},s);
- const sc=W.satcurve.filter(q=>q[1]*10>=0.5);
- el('polyline',{points:sc.map(q=>WX(q[0])+','+WY(q[1])).join(' '),stroke:'var(--ink)','stroke-width':2.2,fill:'none'},s);
- el('circle',{cx:WX(C[0]),cy:WY(C[1]),r:5,fill:'var(--ink)'},s);
- svgTex(s,WX(C[0])+5,WY(C[1])+19,'\\mathrm{C}',14,'start');
- const nm=L==='eu'?['likidoa','lurruna','fluido gainkritikoa']:['liquid','vapour','supercritical fluid'];
- el('text',{x:WX(200),y:WY(3),class:'svgmuted','font-size':12,'text-anchor':'middle'},s,nm[0]);
- el('text',{x:WX(270),y:WY(0.4),class:'svgmuted','font-size':12,'text-anchor':'middle'},s,nm[1]);
- el('text',{x:WX(330),y:WY(33)-8,class:'svgmuted','font-size':11,'text-anchor':'middle'},s,nm[2]);
- el('path',{d:`M${WX(20)},${WY(0.1)} L${WX(120)},${WY(0.1)}`,stroke:'var(--warn)','stroke-width':wroad==='A'?3.2:1.6,opacity:wroad==='A'?1:.55,fill:'none'},s);
- el('path',{d:`M${WX(20)},${WY(0.1)} L${WX(20)},${WY(25)} L${WX(400)},${WY(25)} L${WX(400)},${WY(0.1)} L${WX(120)},${WY(0.1)}`,stroke:'var(--accent)','stroke-width':wroad==='B'?3:1.5,'stroke-dasharray':wroad==='B'?'':'5 5',opacity:wroad==='B'?1:.55,fill:'none'},s);
- svgTex(s,WX(70),WY(0.1)+19,'\\mathrm{A}',13,'middle','var(--warn)');
- svgTex(s,WX(210),WY(25)-8,'\\mathrm{B}',13,'middle','var(--accent)');
- el('circle',{cx:WX(20),cy:WY(0.1),r:7,fill:css(fluid(uOf(998))),stroke:'var(--ink)','stroke-width':1.2},s);
- el('circle',{cx:WX(120),cy:WY(0.1),r:7,fill:css(fluid(uOf(0.558))),stroke:'var(--ink)','stroke-width':1.2},s);
- svgTex(s,WX(20)+13,WY(0.1)+21,'1',13,'middle');
- svgTex(s,WX(120)+15,WY(0.1)-6,'2',13,'middle');
- wDyn=el('circle',{r:8,fill:'none',stroke:'var(--ink)','stroke-width':2.4},s);
- renderW(true);
-}
-function frogGlyph(c,x,y){
- el('ellipse',{cx:x,cy:y,rx:15,ry:9,fill:'#5E9B3F',stroke:'#2F5A1E','stroke-width':1.2},c);
- [-7,7].forEach(dx=>{el('circle',{cx:x+dx,cy:y-8,r:4.2,fill:'#5E9B3F',stroke:'#2F5A1E','stroke-width':1.2},c);el('circle',{cx:x+dx,cy:y-8.5,r:1.8,fill:'#111'},c);});
- el('line',{x1:x,y1:y-10,x2:x+3,y2:y-22,stroke:'#2F5A1E','stroke-width':1.3},c);
- el('circle',{cx:x+3,cy:y-23,r:2.2,fill:'#E4572E'},c);
-}
-function renderW(force){
- const st=wState(wprog);
- wDyn.setAttribute('cx',WX(st.T)); wDyn.setAttribute('cy',WY(st.P));
- const c=document.getElementById('pot'); c.innerHTML='';
- const inner={x:17,y:11,w:86,h:168};
- if(st.boil){
-  const hl=inner.h*(0.1+0.8*st.f), yM=inner.y+inner.h-hl;
-  el('rect',{x:inner.x,y:inner.y,width:inner.w,height:inner.h-hl,fill:css(fluid(uOf(st.rhoV)))},c);
-  el('rect',{x:inner.x,y:yM,width:inner.w,height:hl,fill:css(fluid(uOf(st.rho)))},c);
-  el('path',{d:`M${inner.x},${yM-4} Q${inner.x+inner.w/2},${yM+6} ${inner.x+inner.w},${yM-4}`,stroke:'var(--ink)','stroke-width':2,fill:css(fluid(uOf(st.rho)))},c);
-  for(let i=0;i<8;i++){const bx=inner.x+10+((i*37)%70),by=yM+10+((i*53)%Math.max(8,hl-40));if(by<inner.y+inner.h-30)el('circle',{cx:bx,cy:by,r:2.5+(i%3),fill:'none',stroke:css(fluid(uOf(st.rhoV))),'stroke-width':1.4},c);}
- } else el('rect',{x:inner.x,y:inner.y,width:inner.w,height:inner.h,fill:css(fluid(uOf(st.rho)))},c);
- if(wroad==='B'){
-  el('rect',{x:14,y:8,width:92,height:174,rx:6,fill:'none',stroke:'var(--ink)','stroke-width':4},c);
-  el('rect',{x:8,y:3,width:104,height:9,rx:2,fill:'var(--ink)'},c);
-  [16,40,64,88,104].forEach(bx=>el('circle',{cx:bx,cy:7.5,r:1.8,fill:'var(--panel)'},c));
- } else el('path',{d:'M14,8 L14,182 L106,182 L106,8',stroke:'var(--ink)','stroke-width':2.5,fill:'none','stroke-linejoin':'round'},c);
- frogGlyph(c,60,168);
- const r=document.getElementById('wrho'); r.innerHTML='';
- const X0=40,X1=212,Y0=160,Y1=18, px=p=>X0+(X1-X0)*p, lo=Math.log10(0.3),hi=Math.log10(1500), py=v=>Y0-(Y0-Y1)*(Math.log10(v)-lo)/(hi-lo);
- [1,10,100,1000].forEach(v=>{el('line',{x1:X0,y1:py(v),x2:X1,y2:py(v),stroke:'var(--line)'},r);svgTex(r,X0-5,py(v)+4,num(v),10,'end','var(--muted)');});
- svgTex(r,X0,Y1-7,'\\rho\\ (\\mathrm{kg/m^3})',11,'start','var(--muted)');
- el('text',{x:(X0+X1)/2,y:Y0+22,class:'svgmuted','font-size':12,'text-anchor':'middle'},r,t('along'));
- const col=wroad==='A'?'var(--warn)':'var(--accent)';
- const curve=(a,b)=>{let d='';for(let i=0;i<=80;i++){const p=a+(b-a)*i/80;d+=(i?'L':'M')+px(p)+','+py(wState(p).rho);}return d;};
+ s+=`<line x1="${c.sx(C[0])}" y1="${c.sy(bar(C[1]))}" x2="${c.sx(C[0])}" y2="${c.y0}" stroke="var(--faint)" stroke-dasharray="3 4"/><line x1="${c.x0}" y1="${c.sy(bar(C[1]))}" x2="${c.sx(C[0])}" y2="${c.sy(bar(C[1]))}" stroke="var(--faint)" stroke-dasharray="3 4"/>`;
+ s+=`<path d="${c.path(W.satcurve.map(q=>[q[0],bar(q[1])]))}" stroke="var(--ink)" stroke-width="2.2" fill="none" clip-path="${c.clip()}"/>`;
+ const nm=L==='eu'?['likidoa','lurruna','fluido superkritikoa']:['liquid','vapour','supercritical fluid'];
+ s+=word(c.sx(190),c.sy(30),nm[0],{anchor:'middle'})+word(c.sx(270),c.sy(4),nm[1],{anchor:'middle'})+word(c.sx(330),c.sy(330)-8,nm[2],{anchor:'middle',size:11});
+ const on=k=>wroad===k;
+ s+=`<path d="${c.path([[20,1],[120,1]])}" stroke="var(--road-a)" stroke-width="${on('A')?3.2:1.6}" ${on('A')?'':'opacity=".55"'} fill="none"/>`;
+ s+=`<path d="${c.path([[20,1],[20,250],[400,250],[400,1],[120,1]])}" stroke="var(--road-b)" stroke-width="${on('B')?3:1.5}" ${on('B')?'':'stroke-dasharray="5 5" opacity=".55"'} fill="none"/>`;
+ s+=tl(c.sx(70),c.sy(1)+19,'\\mathrm{A}',{size:13.5,anchor:'middle',color:'var(--road-a)'})+tl(c.sx(210),c.sy(250)-8,'\\mathrm{B}',{size:13.5,anchor:'middle',color:'var(--road-b)'});
+ s+=`<circle cx="${c.sx(C[0])}" cy="${c.sy(bar(C[1]))}" r="5" fill="var(--crit)"/>`+tl(c.sx(C[0])+6,c.sy(bar(C[1]))+19,'\\mathrm{C}',{size:14});
+ s+=`<circle cx="${c.sx(20)}" cy="${c.sy(1)}" r="7" fill="${css(fluid(uOf(998)))}" stroke="var(--ink)" stroke-width="1.2"/><circle cx="${c.sx(120)}" cy="${c.sy(1)}" r="7" fill="${css(fluid(uOf(0.558)))}" stroke="var(--ink)" stroke-width="1.2"/>`;
+ s+=tl(c.sx(20)+13,c.sy(1)+21,'1',{size:13.5,anchor:'middle'})+tl(c.sx(120)+15,c.sy(1)-6,'2',{size:13.5,anchor:'middle'});
+ wBase=s;
+ const r=cWrho.layout().dom(0,1,0.3,1500);
+ let q=r.frame('', '\\rho\\ (\\mathrm{kg/m^3})',{xt:[],yt:[1,10,100,1000],yTop:true});
+ q+=word((r.x0+r.x1)/2,r.y0+20,t('along'),{anchor:'middle'});
+ const col=wroad==='A'?'var(--road-a)':'var(--road-b)';
+ const curve=(a,b)=>Array.from({length:81},(_,i)=>{const p=a+(b-a)*i/80;return [p,wState(p).rho];});
  if(wroad==='A'){
-  el('rect',{x:px(0.4),y:py(W.sat[1]),width:px(0.6)-px(0.4),height:py(W.sat[2])-py(W.sat[1]),fill:'var(--soft)'},r);
-  el('path',{d:curve(0,0.3999)+`L${px(0.6)},${py(W.sat[1])}`,stroke:col,'stroke-width':2.4,fill:'none'},r);
-  el('path',{d:`M${px(0.4)},${py(W.sat[2])}`+curve(0.6001,1).replace(/^M/,'L'),stroke:col,'stroke-width':2.4,fill:'none'},r);
-  if(st.boil)[st.rho,st.rhoV].forEach(v=>el('circle',{cx:px(wprog),cy:py(v),r:5,fill:col},r));
-  else el('circle',{cx:px(wprog),cy:py(st.rho),r:5,fill:col},r);
- } else {
-  [0.25,0.5,0.75].forEach(q=>el('line',{x1:px(q),y1:Y0,x2:px(q),y2:Y1,stroke:'var(--line)','stroke-dasharray':'2 3'},r));
-  el('path',{d:curve(0,1),stroke:col,'stroke-width':2.4,fill:'none'},r);
-  el('circle',{cx:px(wprog),cy:py(st.rho),r:5,fill:col},r);
- }
- const Pb=st.P*10, rr=st.rho;
+  q+=`<rect x="${r.sx(0.4)}" y="${r.sy(W.sat[1])}" width="${r.sx(0.6)-r.sx(0.4)}" height="${r.sy(W.sat[2])-r.sy(W.sat[1])}" fill="var(--accent-soft)"/>`;
+  q+=`<path d="${r.path([...curve(0,0.3999),[0.6,W.sat[1]]])}" stroke="${col}" stroke-width="2.4" fill="none"/>`;
+  q+=`<path d="${r.path([[0.4,W.sat[2]],...curve(0.6001,1)])}" stroke="${col}" stroke-width="2.4" fill="none"/>`;
+ } else q+=`<path d="${r.path(curve(0,1))}" stroke="${col}" stroke-width="2.4" fill="none"/>`;
+ for(const m of WSTOPS[wroad]) q+=`<line x1="${r.sx(m.s)}" x2="${r.sx(m.s)}" y1="${r.y1}" y2="${r.y0}" stroke="var(--faint)" stroke-dasharray="2 3"/>`;
+ wrBase=q;
+}
+function frogGlyph(x,y){
+ let s=`<ellipse cx="${x}" cy="${y}" rx="15" ry="9" fill="#5E9B3F" stroke="#2F5A1E" stroke-width="1.2"/>`;
+ [-7,7].forEach(dx=>{s+=`<circle cx="${x+dx}" cy="${y-8}" r="4.2" fill="#5E9B3F" stroke="#2F5A1E" stroke-width="1.2"/><circle cx="${x+dx}" cy="${y-8.5}" r="1.8" fill="#111"/>`;});
+ return s+`<line x1="${x}" y1="${y-10}" x2="${x+3}" y2="${y-22}" stroke="#2F5A1E" stroke-width="1.3"/><circle cx="${x+3}" cy="${y-23}" r="2.2" fill="#E4572E"/>`;
+}
+let lastWk='';
+function renderW(){
+ const st=wState(wprog), c=cW, bar=P=>P*10, col=wroad==='A'?'var(--road-a)':'var(--road-b)';
+ $('cW').innerHTML=wBase+`<circle cx="${c.sx(st.T)}" cy="${c.sy(bar(st.P))}" r="8.5" fill="none" stroke="var(--ink)" stroke-width="2.4"/>`;
+ const I={x:17,y:11,w:86,h:168}; let p='';
+ if(st.boil){
+  const hl=I.h*(0.1+0.8*st.f), yM=I.y+I.h-hl;
+  p+=`<rect x="${I.x}" y="${I.y}" width="${I.w}" height="${I.h-hl}" fill="${css(fluid(uOf(st.rhoV)))}"/><rect x="${I.x}" y="${yM}" width="${I.w}" height="${hl}" fill="${css(fluid(uOf(st.rho)))}"/>`;
+  p+=`<path d="M${I.x},${yM-4} Q${I.x+I.w/2},${yM+6} ${I.x+I.w},${yM-4}" stroke="var(--ink)" stroke-width="2" fill="${css(fluid(uOf(st.rho)))}"/>`;
+  for(let i=0;i<8;i++){const bx=I.x+10+((i*37)%70),by=yM+10+((i*53)%Math.max(8,hl-40));if(by<I.y+I.h-30)p+=`<circle cx="${bx}" cy="${by}" r="${2.5+(i%3)}" fill="none" stroke="${css(fluid(uOf(st.rhoV)))}" stroke-width="1.4"/>`;}
+ } else p+=`<rect x="${I.x}" y="${I.y}" width="${I.w}" height="${I.h}" fill="${css(fluid(uOf(st.rho)))}"/>`;
+ if(wroad==='B') p+=`<rect x="14" y="8" width="92" height="174" rx="6" fill="none" stroke="var(--ink)" stroke-width="4"/><rect x="8" y="3" width="104" height="9" rx="2" fill="var(--ink)"/>`+[16,40,64,88,104].map(bx=>`<circle cx="${bx}" cy="7.5" r="1.8" fill="var(--surface)"/>`).join('');
+ else p+=`<path d="M14,8 L14,182 L106,182 L106,8" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`;
+ $('pot').innerHTML=p+frogGlyph(60,168);
+ const r=cWrho, dots=st.boil?[st.rho,st.rhoV]:[st.rho];
+ $('cWrho').innerHTML=wrBase+dots.map(v=>`<circle cx="${r.sx(wprog)}" cy="${r.sy(v)}" r="5" fill="${col}"/>`).join('');
+ const Pb=bar(st.P), rr=st.rho;
  const rhoTex=st.boil?`${num(W.sat[1],0)}\\ \\text{${L==='eu'?'eta':'and'}}\\ ${num(W.sat[2],2)}`:(rr<10?num(rr,2):rr<100?num(rr,1):num(rr,0));
- setTex(document.getElementById('wread'),t('wread')(num(st.T,1),Pb<10?num(Pb,1):num(Pb,0),rhoTex));
- if(force||st.k+L!==lastW){lastW=st.k+L;setTex(document.getElementById('wstate'),t(st.k));}
+ $('wread').innerHTML=dl([['\\(T\\)',mx(`${num(st.T,1)}\\degC`)],['\\(P\\)',mx(`${Pb<10?num(Pb,1):num(Pb,0)}\\un{bar}`)],['\\(\\rho\\)',mx(`${rhoTex}\\un{kg/m^3}`)],[t('rdBub'),st.boil?t('yes'):t('no')]]);
+ if(st.k+L!==lastWk){lastWk=st.k+L;$('wstate').innerHTML=md(t(st.k));}
 }
-const wprogEl=document.getElementById('wprog');
-wprogEl.addEventListener('input',()=>{wprog=wprogEl.value/1000;renderW();});
-function setWRoad(k){wroad=k;document.getElementById('wroad-a').setAttribute('aria-pressed',k==='A');document.getElementById('wroad-b').setAttribute('aria-pressed',k==='B');drawW();}
-document.getElementById('wroad-a').addEventListener('click',()=>setWRoad('A'));
-document.getElementById('wroad-b').addEventListener('click',()=>setWRoad('B'));
-let wanim=null;
-document.getElementById('wplay').addEventListener('click',()=>{
- if(wanim)cancelAnimationFrame(wanim); let t0=null; const dur=9000;
- const step=now=>{if(t0===null)t0=now;wprog=Math.min(1,Math.max(0,(now-t0)/dur));wprogEl.value=wprog*1000;renderW();wanim=wprog<1?requestAnimationFrame(step):null;};
- wanim=requestAnimationFrame(step);
-});
+const trWater=new LAB.Transport('trWater',{rate:1/18,
+ seg:p=>wPhase(wState(p)), label:()=>wroad==='A'?t('wlabA'):t('wlabB'),
+ onMove:p=>{wprog=p;renderW();}, endTxt:()=>wroad==='A'?t('wendA'):t('wendB')});
+function wStops(){ return WSTOPS[wroad].map(m=>({s:m.s,tex:m.tex,txt:()=>t(m.k)})); }
+function setWRoad(k){ wroad=k; $('wroad-a').setAttribute('aria-pressed',k==='A'); $('wroad-b').setAttribute('aria-pressed',k==='B'); drawWBase(); trWater.setPath({stops:wStops(),segKey:k}); }
+$('wroad-a').addEventListener('click',()=>setWRoad('A'));
+$('wroad-b').addEventListener('click',()=>setWRoad('B'));
 
-/* ---------- language and start ---------- */
+/* ======================================================================
+   language, rebuild, start
+   ====================================================================== */
 function applyText(){
- document.documentElement.lang=L;
- if(hasMJ()) try{MathJax.typesetClear();}catch(e){}
- document.querySelectorAll('[data-t]').forEach(n=>{n.innerHTML=t(n.dataset.t);});
- if(hasMJ()) try{MathJax.typeset();}catch(e){}
- document.getElementById('lang-en').setAttribute('aria-pressed',L==='en');
- document.getElementById('lang-eu').setAttribute('aria-pressed',L==='eu');
- setRoad(road); renderStripe(); renderFlock(); renderSgen(); setWRoad(wroad);
+ document.documentElement.lang=L; LAB.lang=L;
+ document.querySelectorAll('[data-t]').forEach(n=>{n.innerHTML=md(t(n.dataset.t));});
+ $('lang-en').setAttribute('aria-pressed',L==='en'); $('lang-eu').setAttribute('aria-pressed',L==='eu');
+ LAB.relabelTransports(); lastWk='';
+ rebuild();
 }
-['en','eu'].forEach(k=>document.getElementById('lang-'+k).addEventListener('click',()=>{L=k;try{localStorage.setItem('cp-lang',k);}catch(e){}applyText();}));
-const boot=()=>applyText();
-if(window.MathJax&&window.MathJax.startup&&window.MathJax.startup.promise) window.MathJax.startup.promise.then(boot,boot);
-else boot();
+function rebuild(){
+ readTokens();
+ const p0=prog, w0=wprog;
+ drawPTbase(); drawRhoBase(); trRoads.setPath({stops:roadStops(),segKey:road}); trRoads.set(p0);
+ renderStripe(true); renderFlock();
+ drawSgenBase(); renderSgen();
+ drawWBase(); trWater.setPath({stops:wStops(),segKey:wroad}); trWater.set(w0);
+}
+['en','eu'].forEach(k=>$('lang-'+k).addEventListener('click',()=>{L=k;try{localStorage.setItem('cp-lang',k);}catch(e){}applyText();}));
+$('road-b').setAttribute('aria-pressed','true'); $('road-a').setAttribute('aria-pressed','false');
+$('wroad-b').setAttribute('aria-pressed','true'); $('wroad-a').setAttribute('aria-pressed','false');
+applyText();
+LAB.onTex(applyText);
+let rT=null; new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(()=>{drawRhoBase();drawSgenBase();renderSgen();drawWBase();renderRoad();renderW();trRoads.key='';trWater.key='';trRoads.dirty=trWater.dirty=true;},80);}).observe(document.querySelector('.wrap'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',rebuild);
 })();
 </script>

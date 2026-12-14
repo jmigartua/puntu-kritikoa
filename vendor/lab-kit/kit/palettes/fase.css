@@ -1,0 +1,29 @@
+/* lab kit palette "fase" — the original fase-trantsizioak greens (Lehen tanta, Meniskoa, Gainazala) */
+:root{
+  --bg:#eceee9; --surface:#fafbf8; --surface-2:#f1f3ef; --ink:#17201c; --ink-2:#34403b; --muted:#5b6863; --faint:#8b9792;
+  --line:#d3d9d4; --line-2:#e3e7e3;
+  --accent:#1d5c48; --accent-ink:#ffffff; --accent-soft:#dcebe4;
+  --gas:#2f6db5; --liq:#2b8a55; --mix:#7a4fb5; --meta:#cf7a10; --unst:#c63b2f; --crit:#b3261e; --sc:#6b6f55;
+  --road-a:#c63b2f; --road-b:#1d5c48;
+  --fill-liq:#24614a; --fill-gas:#cfe3ec;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1412; --surface:#151d1a; --surface-2:#1a2420; --ink:#e3ebe7; --ink-2:#c3cfca; --muted:#9aa8a2; --faint:#6e7c76;
+    --line:#2b3632; --line-2:#222c28;
+    --accent:#62c29b; --accent-ink:#0b1310; --accent-soft:#1d3a30;
+    --gas:#71a6ea; --liq:#5fc68c; --mix:#a98ae2; --meta:#f0a443; --unst:#ef6b5e; --crit:#ff7d70; --sc:#b8b98f;
+    --road-a:#ef6b5e; --road-b:#62c29b;
+    --fill-liq:#2f7a5d; --fill-gas:#cfe3ec;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1412; --surface:#151d1a; --surface-2:#1a2420; --ink:#e3ebe7; --ink-2:#c3cfca; --muted:#9aa8a2; --faint:#6e7c76;
+  --line:#2b3632; --line-2:#222c28;
+  --accent:#62c29b; --accent-ink:#0b1310; --accent-soft:#1d3a30;
+  --gas:#71a6ea; --liq:#5fc68c; --mix:#a98ae2; --meta:#f0a443; --unst:#ef6b5e; --crit:#ff7d70; --sc:#b8b98f;
+  --road-a:#ef6b5e; --road-b:#62c29b;
+  --fill-liq:#2f7a5d; --fill-gas:#cfe3ec;
+  color-scheme:dark;
+}

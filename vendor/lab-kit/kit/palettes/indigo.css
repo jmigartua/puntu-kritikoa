@@ -1,0 +1,29 @@
+/* lab kit palette "indigo" — Puntu kritikoaren inguruan: indigo liquid, amber gas, brick road A */
+:root{
+  --bg:#eceef2; --surface:#fafbfc; --surface-2:#f1f2f6; --ink:#171a26; --ink-2:#343a4c; --muted:#5a6175; --faint:#8a90a3;
+  --line:#d3d7e0; --line-2:#e3e6ec;
+  --accent:#33388f; --accent-ink:#ffffff; --accent-soft:#e1e3f4;
+  --gas:#c08a12; --liq:#33388f; --mix:#8a4f9e; --meta:#cf7a10; --unst:#b4462b; --crit:#b3261e; --sc:#5f7d8c;
+  --road-a:#b4462b; --road-b:#33388f;
+  --fill-liq:#2b2a80; --fill-gas:#f4cf6a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f111a; --surface:#161925; --surface-2:#1b1f2d; --ink:#e4e7f0; --ink-2:#c4c9d8; --muted:#9aa0b4; --faint:#6e748a;
+    --line:#2c3142; --line-2:#232736;
+    --accent:#9ca2f5; --accent-ink:#0f111a; --accent-soft:#262b4a;
+    --gas:#f0c050; --liq:#9ca2f5; --mix:#c28ad6; --meta:#f0a443; --unst:#e58a6e; --crit:#ff7d70; --sc:#8fb3c4;
+    --road-a:#e58a6e; --road-b:#9ca2f5;
+    --fill-liq:#3a3a9e; --fill-gas:#f4cf6a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f111a; --surface:#161925; --surface-2:#1b1f2d; --ink:#e4e7f0; --ink-2:#c4c9d8; --muted:#9aa0b4; --faint:#6e748a;
+  --line:#2c3142; --line-2:#232736;
+  --accent:#9ca2f5; --accent-ink:#0f111a; --accent-soft:#262b4a;
+  --gas:#f0c050; --liq:#9ca2f5; --mix:#c28ad6; --meta:#f0a443; --unst:#e58a6e; --crit:#ff7d70; --sc:#8fb3c4;
+  --road-a:#e58a6e; --road-b:#9ca2f5;
+  --fill-liq:#3a3a9e; --fill-gas:#f4cf6a;
+  color-scheme:dark;
+}
